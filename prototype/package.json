@@ -1,0 +1,21 @@
+{
+  "name": "ph3-editor",
+  "productName": "Ph3 Editor",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "electron": "npm run build && electron main.cjs",
+    "package:win": "npm run build && python package_win.py"
+  },
+  "devDependencies": {
+    "dompurify": "3.5.2",
+    "electron": "45.8.2",
+    "esbuild": "0.28.2",
+    "monaco-editor": "0.58.0",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "dompurify": "3.5.2"
+  }
+}

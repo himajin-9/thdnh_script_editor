@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src data:; worker-src 'self' blob:; connect-src 'none'">
+  <title>弾幕風 ph3 · Script Editor</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./editor.css">
+  <style>
+    body {--bg:#111722;--panel:#192130;--border:#303c50;--fg:#e6edf6;--muted:#aec0d6;
+      --accent:#84e6cf;--hover:#2b394e;--surface:#1e1e1e;--warn:#ffda93;color-scheme:dark;
+      margin:0;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+      background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
+    body.light {--bg:#edf2f8;--panel:#f8fbff;--border:#ced9e5;--fg:#172438;--muted:#465d76;
+      --accent:#006956;--hover:#deebf8;--surface:white;--warn:#8c4400;color-scheme:light}
+    header,footer {display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+    strong {color:var(--accent);margin-right:10px;letter-spacing:1px}
+    header label {margin-left:auto}
+    header button,select,dialog button {background:var(--panel);border:1px solid var(--border);
+      padding:6px 10px;border-radius:5px;color:inherit;font:inherit}
+    button,select,summary {cursor:pointer}
+    button:disabled {opacity:.5;cursor:default}
+    button:enabled:hover,summary:hover {background:var(--hover)}
+    #save {background:#87e6cf;color:#102328;font-weight:600}
+    section {display:flex;min-height:0;min-width:0;border-block:1px solid var(--border)}
+    aside {width:min(235px,28vw);background:var(--panel);overflow:auto;border-right:1px solid var(--border)}
+    aside h2 {font-size:12px;letter-spacing:1px;padding:0 14px;color:var(--muted)}
+    #include-settings {margin:8px 10px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+    #module-path {box-sizing:border-box;width:100%}
+    #tree {padding:0 10px;font-size:13px;line-height:1.9;color:var(--muted)}
+    summary {white-space:nowrap;color:var(--fg)}
+    details {padding-left:10px}
+    nav button,aside button {background:none;color:inherit;border:0;font:inherit;padding:5px 8px}
+    aside button {display:block;white-space:nowrap;text-align:left;min-width:100%;line-height:1.4}
+    article {display:grid;flex:1;min-width:0;grid-template-rows:auto auto minmax(0,1fr)}
+    nav {display:flex;overflow-x:auto;scrollbar-width:thin;background:var(--bg)}
+    nav div {display:flex;border-right:1px solid var(--border);border-top:2px solid transparent;
+      color:var(--muted);padding:2px 3px}
+    nav div.active {background:var(--surface);color:var(--fg);border-top-color:var(--accent)}
+    nav button:first-child {max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #path {background:var(--surface);color:var(--muted);font-size:12px;padding:6px 16px;
+      overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    main {min-width:0;min-height:0;overflow:hidden}
+    footer,header label {color:var(--muted);font-size:12px}
+    #status {color:var(--warn)}
+    output {margin-left:auto}
+    dialog {background:var(--panel);color:var(--fg);border:1px solid var(--border);border-radius:10px;
+      width:min(330px,85vw);padding:22px}
+    dialog::backdrop {background:#03091088}
+    dialog h2 {font-size:18px;margin:0 0 18px}
+    dialog label {display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+    dialog select {width:138px}
+    dialog small {display:block;color:var(--muted);margin-block:18px}
+    dialog button {float:right}
+    #recovery {width:min(490px,85vw)}
+    #recovery button {float:none}
+    #draft-list {margin-bottom:14px;max-height:40vh;overflow:auto}
+    #draft-list div {display:flex;gap:6px;margin-block:6px}
+    #draft-list button:first-child {flex:1;overflow-wrap:anywhere;text-align:left}
+    #history-options[hidden] {display:none}
+    #status {overflow-wrap:anywhere}
+    #panes {display:flex;gap:2px;background:var(--border)}
+    #panes > div {position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+    #panes:not(.split) #right,#panes:not(.split) [id$="-title"] {display:none}
+    #panes.split > div {padding-top:26px}
+    #panes [id$="-title"] {position:absolute;top:0;left:0;right:0;padding:3px 10px;
+      font-size:12px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel)}
+    #panes .focused [id$="-title"] {color:var(--accent);border-left:3px solid}
+    header {gap:4px;padding:8px 10px}
+    header button {padding:6px 6px}
+    #search-panel {width:min(790px,90vw)}
+    #search-panel button {float:none}
+    #search-panel #exit-search {float:right}
+    #search-panel label {display:inline-flex;gap:4px;margin:6px 10px 6px 0}
+    #search-panel label[hidden] {display:none}
+    #query {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+    #query > input {min-width:0;padding:8px;border:1px solid var(--border);border-radius:4px;
+      background:var(--bg);color:var(--fg);font:inherit}
+    #search-panel output {margin-left:8px;color:var(--accent)}
+    #search-panel ul {max-height:38vh;overflow:auto;list-style:none;padding:0}
+    #search-panel li button {display:block;width:100%;text-align:left;white-space:pre-wrap;
+      overflow-wrap:anywhere;padding:4px 8px;border:0;font:13px/1.6 monospace}
+    #search-panel del {background:#862e42;color:white}
+    #search-panel ins {background:#096047;color:white;text-decoration:none}
+    #preferences {margin:auto 12px auto auto;width:min(365px,80vw);padding:18px;max-height:90vh;
+      box-shadow:0 8px 48px #0004}
+    #preferences::backdrop {background:transparent}
+    #preferences button {float:none;margin:3px 0;font-size:13px}
+    #preferences #prefs-close {float:right}
+    #preferences small {margin:12px 0;line-height:1.65}
+    #preferences h2 {margin-bottom:8px}
+    #preferences label {margin:9px 0;font-size:13px}
+    #preferences select {width:165px}
+    #preferences input {accent-color:#2aad99}
+    #preferences input[type=color] {width:35px;border:1px solid var(--border);border-radius:5px;
+      height:28px;padding:1px;cursor:pointer}
+    #preferences input:disabled {opacity:.35}
+    #bindings input {background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--fg);
+      padding:6px;width:142px;cursor:pointer;text-align:center}
+    #preferences .styles,.pref-tabs {display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .pref-tabs {border-block:1px solid var(--border);padding:5px 0;margin-bottom:12px}
+    .pref-tabs button {flex:1}
+    .pref-tabs [aria-pressed=true] {color:var(--accent);background:var(--bg);border-color:var(--accent)}
+    #notice {color:var(--accent);overflow-wrap:anywhere}
+    #notice.error {color:var(--warn)}
+    #preview {padding:12px;line-height:1.6;overflow:auto;border:1px solid var(--border);border-radius:6px}
+    #bookmark,#reload,#dictionary,#snippets,#api,#definition,#references,#symbols {background:none;color:var(--fg);border:1px solid var(--border);border-radius:5px;padding:3px 8px}
+    #references-panel {width:min(690px,86vw)}
+    #references-title {overflow-wrap:anywhere;margin-bottom:6px}
+    #references-summary {color:var(--muted)}
+    #references-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+    #references-count {margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+    #references-list {max-height:50vh;overflow:auto}
+    #references-list button {display:block;float:none;width:100%;padding:10px;text-align:left;
+      border:none;border-bottom:1px solid var(--border);border-radius:0;overflow-wrap:anywhere}
+    #references-list b {color:var(--accent);font-size:13px;margin-right:12px}
+    #references-list span {color:var(--muted);font-size:13px}
+    #references-list code {display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}
+    #references-list mark {background:var(--accent);color:var(--bg);border-radius:3px}
+    #references-panel small {margin-bottom:0}
+    #symbols-panel {width:min(540px,85vw)}
+    #symbols-list {max-height:50vh;overflow:auto;overflow-wrap:anywhere}
+    #symbols-list > * {display:block;float:none;text-align:left;width:100%;padding:6px;margin-block:2px}
+    #api-panel {width:min(620px,86vw)}
+    #api-filter {width:100%;box-sizing:border-box;padding:8px}
+    #api-options,#api-results {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    #api-options label {gap:6px}
+    #api-options select {width:auto}
+    #api-clear {background:var(--bg);color:var(--fg);border:1px solid var(--border);padding:7px;border-radius:5px;cursor:pointer}
+    #api-count {margin:6px 0;overflow-wrap:anywhere}
+    #api-results {justify-content:space-between;margin-bottom:8px}
+    #api-list {height:38vh;overflow:auto}
+    #api-list details {border-bottom:1px solid var(--border);padding:8px 0;overflow-wrap:anywhere}
+    #api-list summary {cursor:pointer;font-family:monospace;color:var(--accent)}
+    #api-list pre {background:var(--surface);padding:10px;white-space:pre-wrap}
+    #api-list div {white-space:pre-wrap;line-height:1.6;color:var(--muted);margin-top:8px;font-size:13px}
+    #snippet-panel {width:min(560px,85vw)}
+    #snippet-panel select,#snippet-name {width:68%;box-sizing:border-box;padding:7px}
+    #snippet-body {box-sizing:border-box;width:100%;height:32vh;padding:12px;font:15px/1.5 monospace;
+      background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:6px}
+    #snippet-panel button {margin-left:8px}
+    #snippet-insert {background:var(--accent);color:var(--bg)}
+    #snippet-panel #snippet-delete {float:left;margin-left:0}
+    #snippet-message {color:var(--warn)}
+    #snippet-tools {display:flex;gap:6px;flex-wrap:wrap}
+    #snippet-tools button {margin:0}
+    #snippet-search {display:flex;align-items:center;gap:8px;margin-top:12px}
+    #snippet-filter {flex:1;min-width:0;padding:8px;border:1px solid var(--border);
+      border-radius:5px;background:var(--bg);color:var(--fg)}
+    #snippet-search select {width:auto}
+    #snippet-count {color:var(--muted);margin:6px 0}
+    #snippet-preview {width:min(580px,85vw)}
+    #snippet-rows {max-height:42vh;overflow:auto}
+    #snippet-rows div {padding:8px;border-top:1px solid var(--border)}
+    #snippet-rows label {justify-content:flex-start;gap:8px;margin:0 0 6px;overflow-wrap:anywhere;cursor:pointer}
+    #snippet-rows summary {cursor:pointer;color:var(--accent)}
+    #snippet-rows pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px}
+    #snippet-report {color:var(--warn);margin:10px 0}
+    #dictionary {max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #dict-profiles {flex:1;min-width:0}
+    #dict-panel {width:min(640px,86vw);overflow-wrap:anywhere}
+    #dict-panel [hidden] {display:none}
+    #dict-panel small {margin:12px 0;line-height:1.6}
+    #dict-panel button {float:none}
+    #dict-panel form {float:right}
+    #dict-panel details {border-block:1px solid var(--border);margin:14px 0;padding:10px 0}
+    #dict-panel summary {color:var(--accent)}
+    #dict-panel label {gap:8px;margin:8px 0}
+    #dict-panel label span {width:95px}
+    #dict-panel input,#dict-panel textarea {flex:1;min-width:0;padding:6px;background:var(--surface);color:var(--fg);border:1px solid var(--border)}
+    #dict-result {white-space:pre-wrap}
+    #dict-status {color:var(--warn)}
+    #dict-diff {white-space:pre-wrap;max-height:24vh;overflow:auto;line-height:1.6;background:var(--surface)}
+    #dict-diff:not(:empty) {padding:10px}
+    #dict-apply:enabled {background:var(--accent);color:var(--bg)}
+    .monaco-editor .ph3-bookmark::before {content:"";display:block;width:8px;height:12px;
+      margin-top:5px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+    #position {margin-left:auto;color:var(--muted);background:none;border:0;font:inherit}
+    #navigation {width:min(550px,85vw);padding:16px;box-shadow:0 16px 60px #0005}
+    #navigation button {float:none}
+    #navigation button[aria-pressed=true] {color:var(--accent);border-color:var(--accent)}
+    #navigation #nav-close {float:right}
+    #nav-input {display:block;box-sizing:border-box;width:100%;padding:10px;margin:12px 0 6px;
+      background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:5px;font:inherit}
+    #nav-message {color:var(--muted);padding:4px}
+    #nav-results {max-height:42vh;overflow:auto}
+    #nav-results div {display:flex;align-items:center;gap:12px;padding:9px;cursor:pointer;border-radius:4px}
+    #nav-results span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #nav-results kbd {color:var(--muted);margin-left:auto;white-space:nowrap}
+    #nav-results div:hover,#nav-results [aria-selected=true] {background:var(--hover)}
+    #nav-results [aria-selected=true] {box-shadow:inset 3px 0 var(--accent)}
+    #navigation small {margin:12px 0 0}
+    #comparison {width:94vw;height:88vh;padding:16px;box-sizing:border-box;max-width:none;max-height:none}
+    #comparison[open] {display:flex;flex-direction:column;gap:10px}
+    #comparison button {float:none;white-space:nowrap}
+    #diff-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #diff-bar h2 {margin:0;font-size:16px}
+    #diff-summary {color:var(--accent);font-variant-numeric:tabular-nums}
+    #diff-close {margin-left:auto}
+    #diff-files {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+    #diff-files label {display:grid;justify-content:stretch;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0;margin:0;font-size:13px;color:var(--muted)}
+    #diff-files select {width:100%;min-width:0;background:var(--bg);color:var(--fg)}
+    #diff-error {color:var(--warn);overflow-wrap:anywhere}
+    #diff-error:empty {display:none}
+    #diff-content {flex:1;min-height:0;overflow:hidden;border:1px solid var(--border)}
+    #comparison small {margin:0;font-size:12px}
+    #comparison .monaco-editor button {padding:0;border:0}
+    #assets-panel {width:min(800px,92vw)}
+    #assets-panel button {float:none}
+    #assets-panel form {float:right}
+    #asset-grid {display:grid;grid-template-columns:34% minmax(0,1fr);gap:14px;margin-top:14px}
+    #asset-filter {width:100%;padding:7px;color:var(--fg);background:var(--bg);border:1px solid var(--border)}
+    #asset-list,#asset-stage {height:min(42vh,400px);overflow:auto;margin-top:8px}
+    #asset-list button {display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin-bottom:3px}
+    #asset-title {overflow-wrap:anywhere;max-height:4em;overflow:auto}
+    #asset-stage {display:flex;flex-direction:column;align-items:start;background:var(--bg)}
+    #asset-stage img {margin:auto;flex:none;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;
+      background:repeating-conic-gradient(#888 0 25%,#bbb 0 50%) 0/20px 20px}
+    #asset-stage img.actual-size {max-width:none;max-height:none;cursor:zoom-out}
+    #asset-stage audio {width:100%;margin:auto 0 10px}
+    #asset-stage button {margin:0 auto auto}
+    #asset-message {color:var(--muted);margin-top:8px}
+    #color-panel {width:min(420px,85vw)}
+    #color-panel input:not([type=range]) {box-sizing:border-box;min-width:0;padding:7px;border-radius:5px;
+      background:var(--bg);color:var(--fg);border:1px solid var(--border);font:15px monospace}
+    #color-panel input:disabled {opacity:.45}
+    #color-panel button {float:none}
+    #color-panel form {float:right}
+    #color-controls,.color-channel {display:grid;grid-template-columns:90px minmax(0,1fr) 72px;gap:10px;align-items:center}
+    #color-controls {grid-template-columns:1fr 66px 108px;margin-bottom:14px}
+    #color-swatch {width:100%;height:46px;cursor:pointer}
+    #color-grid {background:repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/16px 16px;border-radius:5px;overflow:hidden}
+    #color-sample {height:66px}
+    .color-channel input {width:100%;min-width:0;accent-color:var(--accent)}
+    #color-panel #color-result {width:65%}
+    #color-message {color:var(--warn);margin-bottom:10px}
+    #color-apply {width:100%}
+    #vector-panel {width:min(710px,88vw)}
+    #vector-panel form {margin:0}
+    #vector-layout {display:grid;grid-template-columns:minmax(0,400px) minmax(230px,1fr);gap:20px}
+    #vector-panel canvas {width:100%;display:block;cursor:crosshair;outline:1px solid var(--border)}
+    #vector-panel input,#vector-panel select {width:116px;box-sizing:border-box;padding:6px;border-radius:5px;
+      border:1px solid var(--border);color:var(--fg);background:var(--bg)}
+    #vector-panel label {margin:0 0 8px}
+    #vector-result {white-space:pre-line;line-height:1.8;color:var(--accent);font-variant-numeric:tabular-nums}
+    #vector-note {color:var(--warn)}
+    #vector-reset {float:none;margin:6px 0 12px}
+    #vector-panel small {margin:8px 0 12px}
+    @media (max-width:640px) {#vector-layout {grid-template-columns:1fr}}
+    #engine-panel {width:min(760px,86vw);overflow-wrap:anywhere}
+    #engine-panel button:not(form button) {float:none}
+    #engine-settings {border:1px solid var(--border);border-radius:6px;margin:10px 0;padding:10px}
+    #engine-settings label[hidden] {display:none}
+    #engine-settings label {display:flex;align-items:center;gap:8px;margin:6px 0}
+    #engine-settings select {min-width:0;flex:1;background:var(--bg);color:var(--fg);padding:6px}
+    #engine-settings span {width:6em}
+    #engine-settings small {margin:8px 0 0;line-height:1.5}
+    #engine-log {max-height:40vh;overflow:auto}
+    #engine-log div {white-space:pre-wrap;padding:8px;border-bottom:1px solid var(--border)}
+    #engine-log button {display:block;margin-top:6px}
+    #engine-status {color:var(--accent)}
+    #ai-panel {width:min(860px,88vw)}
+    #ai-panel small {margin:10px 0}
+    #ai-panel pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;overflow:auto}
+    #ai-root,#ai-status {overflow-wrap:anywhere}
+    #ai-status {color:var(--warn)}
+    #ai-files {max-height:16vh}
+    #ai-preview {height:30vh;white-space:pre;tab-size:4}
+    #ai-options,#ai-actions {display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+    #ai-mode {width:auto}
+    #ai-consent {justify-content:flex-start;gap:6px}
+    #ai-consent[hidden] {display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <strong>弾幕風 ph3</strong>
+    <button id="toggle-tree" aria-expanded="true" aria-controls="tree" title="一覧の表示を切り替え">一覧</button>
+    <button id="new" title="Ctrl+N">新規</button><button id="open" title="Ctrl+O">開く</button>
+    <input hidden type="file" id="file" accept=".txt,.dnh,.dat" multiple>
+    <button id="vector" title="座標・角度・速度の計算">座標</button>
+    <button id="color-picker" title="RGB・ARGB カラーピッカー">色</button>
+    <button id="assets" title="画像・音声プレビュー">素材</button>
+    <button id="folder">フォルダを開く</button><input hidden type="file" id="directory" webkitdirectory multiple>
+    <button id="find" title="Ctrl+F">検索</button><button id="replace" title="Ctrl+H">置換</button>
+    <button id="save" title="Ctrl+S" hidden>保存</button>
+    <button id="copy" title="Ctrl+Shift+S">別名保存</button>
+    <button id="split" aria-pressed="false">左右分割</button>
+    <button id="compare">差分比較</button>
+    <button id="grep" title="Ctrl+Shift+F">横断検索</button>
+    <button id="recover">復旧</button>
+    <label title="次に開く原稿や未開封の include 先に適用。BOM がある場合は優先します。">文字コード
+      <select id="encoding"><option value="auto">自動判別</option><option value="CP932">ANSI（CP932）</option><option>UTF-8</option></select>
+    </label>
+    <button id="encoding-help">文字化け？</button>
+    <button id="engine">本体連携</button>
+    <button id="ai-export">AI解析用にエクスポート</button>
+    <button id="commands" title="コマンドパレット（F1 / Ctrl+Shift+P）">コマンド</button>
+    <button id="settings">設定</button>
+  </header>
+  <section>
+    <aside><h2>ファイル</h2>
+      <div id="include-settings" hidden>
+        <label><input id="module-enabled" type="checkbox"> 本体フォルダに設定</label>
+        <div id="module-options" hidden>
+          <label>本体の場所（#include 用）<input id="module-path" placeholder="本体フォルダの絶対パス" spellcheck="false" autocomplete="off"></label>
+          <small id="module-help"></small>
+        </div>
+      </div>
+      <div id="tree">「フォルダを開く」で .txt、.dnh、.dat を一覧表示します。</div></aside>
+    <article>
+      <nav aria-label="開いているファイル"></nav>
+      <div id="path"></div>
+      <main id="panes">
+        <div id="left"><div id="left-title"></div></div>
+        <div id="right"><div id="right-title"></div></div>
+      </main>
+    </article>
+  </section>
+  <footer><button id="reload" hidden>再読込</button><input id="fresh" type="file" hidden accept=".txt,.dnh,.dat"><span id="format"></span> <span id="mode"></span> <span id="status" role="status"></span><button id="snippets">スニペット</button><button id="dictionary">辞書</button><button id="api">API 一覧</button><button id="definition" title="定義へ移動 F12　入力補完 Ctrl+Space　引数ヒント Ctrl+Shift+Space">定義 F12</button><button id="references" title="Shift+F12">参照検索</button><button id="symbols" disabled>解析中…</button><button id="bookmark" title="現在行に追加・解除 Alt+F2">ブックマーク</button><button id="position" title="指定行へ移動 Ctrl+G"><output></output></button></footer>
+  <dialog id="encoding-panel" aria-label="文字コードの確認" style="max-width:min(32em,85vw)">
+    <h2>文字コードの確認</h2>
+    <p id="encoding-info"></p>
+    <p>下の操作はこのタブだけを元のバイト列から読み直します。ファイルには書き込みません。読み直すと取り消し履歴は消えます。</p>
+    <button id="as-ansi">ANSI（CP932）で読み直す</button>
+    <button id="as-utf">UTF-8 で読み直す</button>
+    <p id="encoding-result" role="status"></p>
+    <h3>どちらでも文字化けする場合</h3>
+    <p>原本を残し、正しく表示できるソフトで「名前を付けて保存」を選び、UTF-16LE（BOM 付き）に変換してください。</p>
+    <p>ここで正しく表示できている場合は、下のボタンで本体用のコピーを作れます。文字化けしたまま保存すると直せません。</p>
+    <button id="convert-copy">UTF-16LE（BOM 付き）で別名保存</button>
+    <p>Windows 版では保存後、現在のタブがコピーに切り替わります。</p>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
+  <dialog id="comparison" aria-labelledby="diff-title">
+    <div id="diff-bar">
+      <h2 id="diff-title">差分比較</h2>
+      <button id="diff-browse">比較用ファイルを開く</button>
+      <input type="file" id="diff-file" hidden accept=".txt,.dnh,.dat">
+      <button id="diff-previous" title="Shift+F7">前の差分</button>
+      <button id="diff-next" title="F7">次の差分</button>
+      <span id="diff-summary" role="status"></span>
+      <button id="diff-close">閉じる</button>
+    </div>
+    <div id="diff-files">
+      <label>比較元<select id="diff-left"></select><span id="diff-from"></span></label>
+      <button id="diff-swap">左右入替</button>
+      <label>比較先<select id="diff-right"></select><span id="diff-to"></span></label>
+    </div>
+    <div id="diff-error" role="alert"></div>
+    <div id="diff-content"></div>
+    <small>読み取り専用　·　● 未保存　·　改行形式をそろえて本文を比較　·　F7 次へ / Shift+F7 前へ</small>
+  </dialog>
+  <dialog id="engine-panel" aria-label="本体連携">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>本体連携　<span id="engine-editor-version"></span></h2>
+    <fieldset id="engine-settings" hidden>
+      <legend>実行設定</legend>
+      <button id="engine-add" type="button">本体フォルダを選択…</button>
+      <button id="engine-refresh" type="button" disabled>再検索</button>
+      <button id="engine-remove" type="button" disabled>履歴から削除</button>
+      <label><span>本体・作業先</span><select id="engine-folders"><option value="">毎回手動で選択</option></select></label>
+      <label id="engine-player-row"><span>自機</span><select id="engine-players"></select></label>
+      <small id="engine-summary" role="status"></small>
+    </fieldset>
+    <button id="engine-check">本体を選んで照合</button>
+    <button id="engine-query" hidden>本体を選んで照会…</button>
+    <button id="engine-static" hidden>静的検査…</button>
+    <button id="engine-start" hidden>現在の原稿を実行…</button>
+    <button id="engine-stop" hidden>この実行を停止</button>
+    <p id="engine-info" role="status">照合は起動せずに行います。照会は確認後に本体を起動して対応機能を調べます。</p>
+    <button id="engine-open">実行ログを開く</button>
+    <button id="engine-follow" hidden>ログの追記を表示</button>
+    <input type="file" hidden id="engine-live" accept=".jsonl">
+    <input type="file" hidden id="engine-file" accept=".jsonl,.txt">
+    <small>UTF-8 JSON Lines（4 MiB・1 万行まで）。実行・検査後は「元の行へ」で移動します。手動ログでは対象フォルダを開いてください。実行後に原稿を変更すると位置がずれることがあります。</small>
+    <label>移動先の文字コード（上部と共通） <select id="engine-encoding"></select></label>
+    <p id="engine-status" role="status"></p>
+    <div id="engine-log"></div>
+    <button id="engine-more" hidden>続きを表示</button>
+  </dialog>
+  <dialog id="ai-panel" aria-label="AI解析用にエクスポート">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>AI解析用にエクスポート</h2>
+    <div id="ai-root"></div>
+    <div id="ai-options">
+      <select id="ai-mode" aria-label="出力方式">
+        <option value="expand">include展開</option><option value="files">ファイル別連結</option>
+      </select>
+      <button id="ai-generate">再生成</button><button id="ai-cancel">処理を中止</button>
+    </div>
+    <small>解析専用。エディタは送信しません。外部AIに渡すと原稿・コメント・パスが送信されます。機密情報を確認してください。</small>
+    <div id="ai-status" role="status"></div>
+    <pre id="ai-files"></pre>
+    <select hidden id="ai-page" aria-label="プレビューのページ"></select>
+    <pre id="ai-preview" tabindex="0" aria-label="出力プレビュー"></pre>
+    <label id="ai-consent" hidden><input type="checkbox" id="ai-accept">警告を確認し、不完全な出力を許可する</label>
+    <div id="ai-actions">
+      <button id="ai-copy" disabled>コピー</button>
+      <button id="ai-save" disabled>新規 .txt 保存</button>
+    </div>
+    <small>UTF-8（BOMなし）・LF。外部変更の検出には限界があります。ブラウザ版はリンク先を判定できません。変更時はフォルダを再選択してください。既存ファイルは出力先に選ばないでください。</small>
+  </dialog>
+  <dialog id="vector-panel" aria-label="座標・角度・速度">
+    <form method="dialog" novalidate>
+      <button>閉じる</button>
+      <h2>座標・角度・速度</h2>
+      <small>左上が原点、右が X 正方向・0°、下が Y 正方向。等速直線運動の計算用で、本体の実行結果とは異なる場合があります。</small>
+      <div id="vector-layout">
+        <div>
+          <canvas width="800" height="800" aria-label="始点から到達点までの直線。1マス50単位"></canvas>
+          <small>クリックで目標点、Shift＋クリックで始点を指定。1マスは50単位です。</small>
+        </div>
+        <div>
+          <label>計算方法<select id="vector-mode"><option value="motion">角度と速さ</option><option value="target">目標点から</option></select></label>
+          <label>角度の向き<select id="vector-rotation"><option value="cw">時計回り</option><option value="ccw">反時計回り</option></select></label>
+          <label>始点 X<input id="vector-x" type="number" value="200" step="any"></label>
+          <label>始点 Y<input id="vector-y" type="number" value="200" step="any"></label>
+          <div id="vector-motion">
+            <label>角度（度）<input id="vector-angle" type="number" value="45" step="any"></label>
+            <label>速さ／ステップ<input id="vector-speed" type="number" value="3" step="any"></label>
+          </div>
+          <div id="vector-target" hidden>
+            <label>目標 X<input id="vector-tx" type="number" value="300" step="any"></label>
+            <label>目標 Y<input id="vector-ty" type="number" value="300" step="any"></label>
+          </div>
+          <label>ステップ数<input id="vector-steps" type="number" value="60" step="any"></label>
+          <button id="vector-reset" type="button">初期値に戻す</button>
+          <div role="status"><div id="vector-result"></div><div id="vector-note"></div></div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="color-panel" aria-label="カラーピッカー">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>カラーピッカー</h2>
+    <div id="color-controls">
+      <div id="color-grid"><div id="color-sample"></div></div>
+      <input id="color-swatch" type="color" aria-label="色を選択">
+      <input id="color-hex" type="text" aria-label="RGB 16進数" placeholder="#RRGGBB" spellcheck="false">
+    </div>
+    <label>成分の順序<select><option>RGB</option><option>ARGB</option></select></label>
+    <div class="color-channel">
+      <label for="color-a">A 不透明度</label>
+      <input type="range" min="0" max="255" aria-label="A 不透明度 スライダー">
+      <input id="color-a" type="number" min="0" max="255" step="1">
+    </div>
+    <div class="color-channel">
+      <label for="color-r">R 赤</label>
+      <input type="range" min="0" max="255" aria-label="R 赤 スライダー">
+      <input id="color-r" type="number" min="0" max="255" step="1">
+    </div>
+    <div class="color-channel">
+      <label for="color-g">G 緑</label>
+      <input type="range" min="0" max="255" aria-label="G 緑 スライダー">
+      <input id="color-g" type="number" min="0" max="255" step="1">
+    </div>
+    <div class="color-channel">
+      <label for="color-b">B 青</label>
+      <input type="range" min="0" max="255" aria-label="B 青 スライダー">
+      <input id="color-b" type="number" min="0" max="255" step="1">
+    </div>
+    <label>反映する値<input id="color-result" readonly></label>
+    <small>各成分は 0～255。16進数は RGB のみです。使用する関数の引数順と値域を確認してください。</small>
+    <div id="color-message" role="status"></div>
+    <button id="color-apply"></button>
+  </dialog>
+  <dialog id="assets-panel" aria-label="素材プレビュー">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>素材プレビュー</h2>
+    <button id="asset-cursor">カーソル位置の素材</button>
+    <button id="asset-browse">ファイルを選ぶ</button>
+    <input id="asset-file" type="file" hidden accept=".png,.jpg,.jpeg,.wav,.ogg,.mp3">
+    <small>画像 PNG・JPEG（16 MiB、各辺8192 px、計16777216画素まで）／ 音声 WAV・OGG・MP3（32 MiBまで）</small>
+    <div id="asset-grid">
+      <div>
+        <input autofocus id="asset-filter" type="search" aria-label="素材を検索" placeholder="パスで絞り込み">
+        <div id="asset-list"></div>
+      </div>
+      <div>
+        <div id="asset-title"></div>
+        <div id="asset-stage"></div>
+        <div id="asset-info"></div>
+        <div id="asset-message" role="status"></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="navigation" aria-label="コマンドパレット">
+    <button id="nav-close">閉じる</button>
+    <button id="nav-commands">コマンド</button>
+    <button id="nav-files" title="原稿をすばやく開く（Ctrl+P）">原稿</button>
+    <button id="nav-lines">行へ移動</button>
+    <button id="nav-marks">ブックマーク</button>
+    <input id="nav-input" role="combobox" aria-controls="nav-results" aria-expanded="true" autocomplete="off" spellcheck="false">
+    <button id="nav-clear" hidden>履歴を消去</button>
+    <div id="nav-message" role="status"></div>
+    <div id="nav-results" role="listbox" aria-label="候補"></div>
+    <small>↑ ↓ 選択　Enter 決定　Esc 閉じる</small>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">エディタ設定</h2>
+      <label>配色<select id="theme"><option value="vs-dark">ダーク</option><option value="vs">ライト</option></select></label>
+      <div class="pref-tabs">
+        <button type="button" data-page="general">基本</button>
+        <button type="button" data-page="colors">配色</button>
+        <button type="button" data-page="keys">キー</button>
+        <button type="button" data-page="transfer">入出力</button>
+      </div>
+      <div id="general" class="pref-page">
+      <label>フォント<select id="font"></select></label>
+      <label>行間倍率<select id="spacing"></select></label>
+      <label>文字サイズ<select id="size"><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option><option>24</option><option>28</option></select></label>
+      <label>タブ幅<select id="indent"><option>2</option><option>4</option><option>8</option></select></label>
+      <label>折り返し<select id="wrap"><option value="off">なし</option><option value="on">画面幅</option></select></label>
+      <label>ミニマップ<select id="map"><option value="off">オフ</option><option value="on">オン</option></select></label>
+      <label>下書きの自動保存<select id="drafts"><option value="off">オフ</option><option value="on">オン（端末内）</option></select></label>
+      <label id="history-options">バックアップ保持数<select id="keep"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
+      </div>
+      <div id="colors" class="pref-page" hidden>
+        <pre id="preview" aria-label="配色見本"></pre>
+        <label>構文の分類<select id="category"></select></label>
+        <div class="styles">
+          <label>文字<input type="color" id="ink"></label>
+          <label><input type="checkbox" id="tint">背景<input type="color" id="paper"></label>
+          <label><input type="checkbox" id="bold">太字</label>
+          <label><input type="checkbox" id="italic">斜体</label>
+        </div>
+        <small id="scope"></small>
+        <label>画面の要素<select id="surface"></select><input type="color" id="swatch" aria-label="要素の色"></label>
+        <button type="button" id="reset-color">この分類を戻す</button>
+        <button type="button" id="reset-theme">標準配色に戻す</button>
+      </div>
+      <div id="keys" class="pref-page" hidden>
+        <small>欄を選び Ctrl または Ctrl+Shift と英数字を押します。Delete で解除できます。</small>
+        <div id="bindings"></div>
+        <button type="button" id="reset-keys">キーを初期化</button>
+      </div>
+      <div id="transfer" class="pref-page" hidden>
+        <h3>JSON ファイル</h3>
+        <small>テーマには選択中の配色を、全設定には両方の配色と基本設定、キー割り当てを含めます。原稿や下書きは含みません。</small>
+        <button type="button" id="export-theme">テーマを書き出す</button>
+        <button type="button" id="export-all">全設定を書き出す</button>
+        <input type="file" accept=".json" id="json" hidden>
+        <button type="button" id="import">設定を読み込む</button>
+        <button type="button" id="reset-all">全設定を初期化</button>
+      </div>
+      <small id="notice" role="status">変更はすぐに反映されます。</small>
+      <button id="prefs-close">閉じる</button>
+    </form>
+  </dialog>
+  <dialog id="recovery" aria-label="復旧">
+    <h2>復旧</h2>
+    <button id="backup" hidden>上書き前のバックアップを開く</button>
+    <h3>端末内の下書き</h3>
+    <small>設定で自動保存を有効にすると、編集後に下書きを記録します。復旧した原稿は別名保存してください。</small>
+    <div id="draft-list"></div>
+    <form method="dialog"><button>閉じる</button></form>
+  </dialog>
+  <dialog id="search-panel" aria-label="フォルダ横断検索">
+    <button id="exit-search">閉じる</button>
+    <h2>フォルダ横断検索</h2>
+    <form>
+      <div id="query">
+        <input id="term" placeholder="検索する文字列" aria-label="検索する文字列" required>
+        <input id="replacement" placeholder="置換後の文字列（空欄で削除）" aria-label="置換後の文字列" maxlength="1024">
+        <input id="exclude" placeholder="除外するパスの一部（カンマ区切り）" aria-label="除外">
+        <div>
+          <label><input type="checkbox" id="regex">正規表現</label>
+          <label><input type="checkbox" id="exact">大小文字を区別</label>
+        </div>
+      </div>
+      <button id="scan">検索・差分表示</button>
+      <button id="cancel-scan" type="button" disabled>中止</button>
+      <output aria-live="polite"></output>
+    </form>
+    <small>行をクリックすると原稿を開きます。置換文字列はそのまま挿入します。</small>
+    <ul></ul>
+    <label><input type="checkbox" id="save-batch">置換後に各ファイルを確認して保存</label>
+    <button id="apply" disabled>選択したファイルを置換</button>
+  </dialog>
+  <dialog id="snippet-panel" aria-label="スニペット">
+    <button id="snippet-close">閉じる</button>
+    <h2>スニペット</h2>
+    <div id="snippet-tools">
+      <button id="snippet-selection">選択範囲から新規作成</button>
+      <button id="snippet-export">JSON 書き出し</button>
+      <button id="snippet-import">JSON 読み込み</button>
+      <input type="file" id="snippet-file" accept=".json" hidden>
+    </div>
+    <div id="snippet-search">
+      <input id="snippet-filter" type="search" aria-label="スニペット検索" maxlength="128" placeholder="呼び出し名・本文を空白区切りで検索">
+      <select id="snippet-kind" aria-label="スニペットの種類">
+        <option value="all">すべて</option><option value="custom">自作のみ</option><option value="builtin">見本のみ</option>
+      </select>
+      <button id="snippet-clear">条件を解除</button>
+    </div>
+    <div id="snippet-count" role="status"></div>
+    <label>登録済み・見本<select id="snippet-list"></select></label>
+    <label>呼び出し名<input id="snippet-name" placeholder="例　発射処理" autofocus></label>
+    <textarea id="snippet-body" aria-label="本文" spellcheck="false" placeholder="挿入するコードを入力"></textarea>
+    <small id="snippet-message" role="status"></small>
+    <button id="snippet-delete">削除</button>
+    <button id="snippet-insert">原稿に挿入</button>
+    <button id="snippet-save">保存</button>
+  </dialog>
+  <dialog id="snippet-preview" aria-label="スニペットの取り込み">
+    <form method="dialog"><button>キャンセル</button></form>
+    <h2>スニペットの取り込み</h2>
+    <small>同名のスニペットを置き換える場合は、本文を比較してチェックしてください。選択しない項目は変更されません。</small>
+    <div id="snippet-rows"></div>
+    <div id="snippet-report" role="status"></div>
+    <button id="snippet-apply">選択した項目を取り込む</button>
+  </dialog>
+  <dialog id="dict-panel" aria-label="関数辞書">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>関数辞書</h2>
+    <small id="dict-active"></small>
+    <label><span>保存済み</span><select id="dict-profiles"></select><button id="dict-remove" disabled>削除</button></label>
+    <small>版を選んで「適用」で切り替えます。別の版名で適用すると新しく保存できます。</small>
+    <input id="dict-file" type="file" accept=".json" hidden>
+    <button id="dict-load">JSON を読み込む</button>
+    <small>本体辞書 engine-api.json にも対応。生成元を照合するには、先に下の「本体の版を読み込む」で source-commit.txt を選択します。</small>
+    <small id="dict-readonly" hidden>本体辞書は読み取り専用です。関数の編集・CSV 生成には標準辞書か編集用の辞書へ切り替えてください。</small>
+    <button id="dict-export">使用中の辞書を書き出す</button>
+    <button id="dict-reset">標準に戻す</button>
+    <details id="dict-engine">
+      <summary>本体の版を照合・辞書を生成</summary>
+      <small>弾幕風の配布フォルダから source-commit.txt を選んでください。本体は起動しません。</small>
+      <input id="dict-commit" type="file" accept=".txt" hidden>
+      <button id="dict-detect">本体の版を読み込む</button>
+      <button id="dict-forget" hidden>照合を解除</button>
+      <small id="dict-result" role="status"></small>
+      <button id="dict-bind" disabled>使用中の辞書を関連付ける</button>
+      <button id="dict-unbind" disabled>関連付けを解除</button>
+      <label><span>生成する版名</span><input id="dict-target" placeholder="例　custom-2026"></label>
+      <input id="dict-csv" type="file" accept=".csv" hidden>
+      <button id="dict-generate">coverage.csv から生成</button>
+      <small>本体ソースの build/windows/api/coverage.csv を選択します。関数は登録表に合わせ、定数は使用中の辞書から引き継ぎます。</small>
+    </details>
+    <details id="dict-edit">
+      <summary>関数を追加・編集</summary>
+      <label><span>辞書の版</span><input id="dict-revision"></label>
+      <label><span>関数名</span><input id="dict-name" placeholder="CreateShotA1"><button type="button" id="dict-lookup">現在の内容を取得</button></label>
+      <label><span>引数</span><textarea id="dict-args" rows="2" spellcheck="false">[]</textarea></label>
+      <small>順番どおりに ["速度","角度"] のように入力します。引数なしは [] です。</small>
+      <label><span>説明</span><textarea id="dict-description" rows="2"></textarea></label>
+      <label><span>戻り値</span><input id="dict-returns"></label>
+      <label><span>使用例</span><textarea id="dict-example" rows="2"></textarea></label>
+      <button id="dict-preview">変更を確認</button>
+    </details>
+    <small id="dict-status" role="status"></small>
+    <pre id="dict-diff"></pre>
+    <button id="dict-apply" disabled>適用</button>
+  </dialog>
+  <dialog id="api-panel" aria-label="API 一覧">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>標準関数と定数</h2>
+    <input type="search" id="api-filter" autofocus aria-label="API 検索" maxlength="256" placeholder="名前・引数・説明・戻り値・使用例・登録元　例　Shot 角度">
+    <div id="api-options">
+      <label>対象<select id="api-scope"><option value="all">全文</option><option value="name">名前のみ</option></select></label>
+      <label>種類<select id="api-kind"><option value="all">すべて</option><option value="function">関数</option><option value="constant">定数</option></select></label>
+      <label>引数<select id="api-arity"></select></label>
+      <input type="button" id="api-clear" value="条件を解除">
+    </div>
+    <div id="api-results">
+      <small id="api-count" role="status"></small>
+      <select id="api-page" aria-label="表示範囲"></select>
+    </div>
+    <div id="api-list"></div>
+    <small>説明と例は一部の関数のみです。使用例は実行未検証です。利用できる関数はスクリプトの種類によって異なります。</small>
+  </dialog>
+  <dialog id="references-panel" aria-label="参照検索">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2 id="references-title"></h2>
+    <div id="references-summary"></div>
+    <div id="references-controls">
+      <select id="references-kind" aria-label="参照の種類">
+        <option value="all">すべて</option><option value="declaration">宣言</option>
+        <option value="call">呼び出し</option><option value="reference">その他の参照</option>
+      </select>
+      <span id="references-count" role="status"></span>
+      <button id="references-prev">前のページ</button><button id="references-next">次のページ</button>
+    </div>
+    <div id="references-list"></div>
+    <small>現在の原稿と解析できた include 先が対象です。文字列による動的な参照は含みません。</small>
+  </dialog>
+  <dialog id="symbols-panel" aria-label="識別子">
+    <form method="dialog"><button>閉じる</button></form>
+    <h2>宣言と確認項目</h2>
+    <small>解析の参考情報です。未解決の名前も含みます。行を選ぶと読み込み先の原稿にも移動できます。</small>
+    <div id="symbols-list"></div>
+  </dialog>
+  <script src="./editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "baseRevision": "7c70572c12a39257d123190404339c929cf39269",
+  "revision": "example-1",
+  "functions": [
+    {
+      "name": "DemoFire",
+      "arguments": [
+        { "name": "速度", "type": "real" },
+        { "name": "角度", "type": "real" }
+      ],
+      "description": "辞書の動作確認用の架空の関数です。弾幕風本体には追加されません。",
+      "example": "DemoFire(3, 90);"
+    }
+  ],
+  "constants": ["DEMO_SHOT"]
+}

@@ -1,0 +1,2722 @@
+{
+  "AddArchiveFile": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "AddGraze": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "AddPoint": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "AddReplayTargetVirtualKey": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "AddScore": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "AddVirtualKey": [
+    3,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "CallSpell": [
+    0,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CancelCollectItems": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ClearAreaCommonData": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "ClearCommonData": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "ClearInvalidRenderPriority": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "ClosePackage": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "CloseScript": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "CloseStgScene": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CollectAllItems": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CollectItemsByType": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CollectItemsInCircle": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CopyCommonDataArea": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "CreateCommonDataArea": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "CreateCurveLaserA1": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateItemA1": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateItemA2": [
+    6,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateItemScore": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateItemU1": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateItemU2": [
+    6,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateLooseLaserA1": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreatePlayerShotA1": [
+    7,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateRenderTarget": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "CreateShotA1": [
+    6,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateShotA2": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateShotB1": [
+    6,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateShotB2": [
+    10,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateShotOA1": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateShotOB1": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "CreateStraightLaserA1": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "DeleteAreaCommonData": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "DeleteCommonData": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "DeleteShotAll": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "DeleteShotInCircle": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "EndScript": [
+    0,
+    "eventFunction",
+    "source/GcLib/directx/EventScript.cpp"
+  ],
+  "FinalizeStageScene": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "Get2DCameraAngleZ": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Get2DCameraRatio": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Get2DCameraRatioX": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Get2DCameraRatioY": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Get2DCameraX": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Get2DCameraY": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Get2dPosition": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetAllEnemyID": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetAllEnemyIntersectionPosition": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetAngleToPlayer": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetAreaCommonData": [
+    3,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetCameraAzimuthAngle": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraElevationAngle": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraFocusPermitPriorityI": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetCameraFocusX": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraFocusY": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraFocusZ": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraPitch": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraRadius": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraRoll": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraX": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraY": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraYaw": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCameraZ": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetCommonData": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetCommonDataAreaKeyList": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetCommonDataValueKeyList": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetCurrentDateTimeS": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetCurrentFps": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetCurrentScriptDirectory": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetDirectoryList": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetEnemyBossObjectID": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetEnemyBossSceneObjectID": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetEnemyIntersectionPosition": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetEnemyIntersectionPositionByIdA1": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetEnemyIntersectionPositionByIdA2": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetEventArgument": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "GetEventType": [
+    0,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "GetEventValue": [
+    1,
+    "eventFunction",
+    "source/GcLib/directx/EventScript.cpp"
+  ],
+  "GetFileDirectory": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetFilePathList": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetFreePlayerScriptCount": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetFreePlayerScriptInfo": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetGraze": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetIntersectionRegistedEnemyID": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetItemRenderPriorityI": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetKeyState": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetLoadFreePlayerScriptList": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetMainPackageScriptPath": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetMainScriptDirectory": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetMainStgScriptDirectory": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetMainStgScriptPath": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetModuleDirectory": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetMouseMoveZ": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetMouseState": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetMouseX": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetMouseY": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetObject2dPosition": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetObjectDistance": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetOwnScriptID": [
+    0,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "GetPackageTime": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetPlayerClip": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerDownStateFrame": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerID": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetPlayerInvincibilityFrame": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerLife": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerObjectID": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerPower": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerRebirthFrame": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerRenderPriorityI": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerReplayName": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetPlayerScriptID": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerSpeed": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerSpell": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerState": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerX": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPlayerY": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetPoint": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetReplayFps": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetReplayInfo": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetReplayUserData": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetReservedRenderTargetName": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetScore": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetScreenHeight": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetScreenWidth": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetScriptArgument": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetScriptArgumentCount": [
+    0,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "GetScriptInfoA1": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetScriptPathList": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetScriptResult": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "GetShotCount": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetShotDataInfoA1": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetShotIdInCircleA1": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetShotIdInCircleA2": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetShotRenderPriorityI": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetSpellManageObject": [
+    0,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetStageSceneResult": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "GetStageSceneState": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "GetStageTime": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetStageTimeF": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetStgFrameHeight": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetStgFrameLeft": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetStgFrameRenderPriorityMaxI": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetStgFrameRenderPriorityMinI": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "GetStgFrameTop": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetStgFrameWidth": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetTarget": [
+    0,
+    "eventFunction",
+    "source/GcLib/directx/EventScript.cpp"
+  ],
+  "GetTextureHeight": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetTextureWidth": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetTransitionRenderTargetName": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "GetValidReplayIndices": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "GetVirtualKeyState": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "InitializeStageScene": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "InstallFont": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "IntToString": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "IsCloseScript": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "IsCommonDataAreaExists": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "IsIntersected_Line_Circle": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "IsIntersected_Obj_Obj": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "IsPermitPlayerShot": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "IsPermitPlayerSpell": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "IsPixelShaderSupported": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "IsPlayerLastSpellWait": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "IsPlayerSpellActive": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "IsReplay": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "IsReplayUserDataExists": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "IsSkip": [
+    0,
+    "eventFunction",
+    "source/GcLib/directx/EventScript.cpp"
+  ],
+  "IsValidReplayIndex": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "LoadCommonDataAreaA1": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "LoadCommonDataAreaA2": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "LoadCommonDataAreaFromReplayFile": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "LoadEnemyShotData": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "LoadItemData": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "LoadPlayerShotData": [
+    1,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "LoadReplayList": [
+    0,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "LoadScript": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "LoadScriptInThread": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "LoadSound": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "LoadTexture": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "LoadTextureInLoadThread": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "NotifyEvent": [
+    3,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "NotifyEventAll": [
+    2,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "ObjCol_GetIntersectedCount": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjCol_GetListOfIntersectedEnemyID": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjCol_IsIntersected": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjCrLaser_SetTipDecrement": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_Add": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_Create": [
+    0,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_GetInfo": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_LoadInThread": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_Regist": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_SetSpellTimer": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemyBossScene_StartSpell": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_AddIntersectionCircleA": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_AddLife": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_Create": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_GetInfo": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_Regist": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_SetDamageRate": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_SetIntersectionCircleToPlayer": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_SetIntersectionCircleToShot": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjEnemy_SetLife": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjFileB_GetPointer": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadBoolean": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadByte": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadDouble": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadFloat": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadInteger": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadLong": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadShort": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_ReadString": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_Seek": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_SetByteOrder": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileB_SetCharacterCode": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileT_AddLine": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileT_ClearLine": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileT_GetLineCount": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileT_GetLineText": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFileT_SplitLineText": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFile_Create": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFile_GetSize": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFile_Open": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFile_OpenNW": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjFile_Store": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjItem_Create": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjItem_GetInfo": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjItem_Regist": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjItem_SetAutoCollectEnable": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjItem_SetDefinedMovePatternA1": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjItem_SetItemID": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjItem_SetRenderScoreEnable": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_GetIntersectionWidth": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_GetLength": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_GetRenderWidth": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_SetGrazeInvalidFrame": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_SetIntersectionWidth": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_SetInvalidLength": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_SetItemDistance": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_SetLength": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjLaser_SetRenderWidth": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMesh_Create": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMesh_GetPath": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMesh_Load": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMesh_SetAlpha": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMesh_SetAnimation": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMesh_SetColor": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMesh_SetCoordinate2D": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjMove_AddPatternA1": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_AddPatternA2": [
+    7,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_AddPatternA3": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_AddPatternA4": [
+    9,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_AddPatternB1": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_AddPatternB2": [
+    8,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_AddPatternB3": [
+    9,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_GetAngle": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_GetSpeed": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_GetX": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_GetY": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetAcceleration": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetAngle": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetAngularVelocity": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetDestAtFrame": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetDestAtSpeed": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetDestAtWeight": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetMaxSpeed": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetPosition": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetSpeed": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetX": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjMove_SetY": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjPlayer_AddIntersectionCircleA1": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjPlayer_AddIntersectionCircleA2": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjPlayer_ClearIntersection": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjPrim_Create": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_GetVertexCount": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_GetVertexPosition": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetPrimitiveType": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetTexture": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetVertexAlpha": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetVertexColor": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetVertexCount": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetVertexPosition": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetVertexUV": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjPrim_SetVertexUVT": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetAngleX": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetAngleY": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetAngleZ": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetBlendType": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetScaleX": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetScaleY": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetScaleZ": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetX": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetY": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_GetZ": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetAlpha": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetAngleX": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetAngleXYZ": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetAngleY": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetAngleZ": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetBlendType": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetColor": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetColorHSV": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetCullingMode": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetFogEnable": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetPermitCamera": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetPosition": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetRalativeObject": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetScaleX": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetScaleXYZ": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetScaleY": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetScaleZ": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetX": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetY": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetZ": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetZTest": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjRender_SetZWrite": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_Create": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_ResetShader": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetFloat": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetFloatArray": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetMatrix": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetMatrixArray": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetShaderF": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetShaderO": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetTechnique": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetTexture": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShader_SetVector": [
+    6,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjShot_AddShotA1": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_AddShotA2": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_Create": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_FadeDelete": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_GetDamage": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_GetDelay": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_GetImageID": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_GetPenetration": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_IsSpellResist": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_Regist": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetAutoDelete": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetDamage": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetDelay": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetDeleteFrame": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetEraseShot": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetGraphic": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetIntersectionCircleA1": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetIntersectionCircleA2": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetIntersectionEnable": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetIntersectionLine": [
+    6,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetItemChange": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetPenetration": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetSourceBlendType": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetSpellFactor": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_SetSpellResist": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjShot_ToItem": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSound_Create": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_GetVolumeRate": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_IsPlaying": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_Load": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_Play": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetFade": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetLoopEnable": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetLoopSampleCount": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetLoopTime": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetPanRate": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetRestartEnable": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetSoundDivision": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_SetVolumeRate": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSound_Stop": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpell_Create": [
+    0,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSpell_Regist": [
+    1,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSpell_SetDamage": [
+    2,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSpell_SetEraseShot": [
+    2,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSpell_SetIntersectionCircle": [
+    4,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSpell_SetIntersectionLine": [
+    6,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSpell_SetPenetration": [
+    2,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjSprite2D_SetDestCenter": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSprite2D_SetDestRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSprite2D_SetSourceRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSprite3D_SetBillboard": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSprite3D_SetDestRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSprite3D_SetSourceDestRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSprite3D_SetSourceRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpriteList2D_AddVertex": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpriteList2D_ClearVertexCount": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpriteList2D_CloseVertex": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpriteList2D_SetDestCenter": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpriteList2D_SetDestRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjSpriteList2D_SetSourceRect": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjStLaser_GetAngle": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjStLaser_SetAngle": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjStLaser_SetSource": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ObjText_Create": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_GetTextLength": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_GetTextLengthCU": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_GetTextLengthCUL": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_GetTotalHeight": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_GetTotalWidth": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetAutoTransCenter": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontBold": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontBorderColor": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontBorderType": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontBorderWidth": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontColorBottom": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontColorTop": [
+    4,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontSize": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetFontType": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetHorizontalAlignment": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetLinePitch": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetMaxHeight": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetMaxWidth": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetSidePitch": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetSyntacticAnalysis": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetText": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetTransCenter": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjText_SetVertexColor": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjTrajectory3D_SetAlphaVariation": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjTrajectory3D_SetComplementCount": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ObjTrajectory3D_SetInitialPoint": [
+    7,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_Delete": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_DeleteValue": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_GetRenderPriority": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_GetRenderPriorityI": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_GetType": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_GetValue": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_GetValueD": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_IsDeleted": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_IsValueExists": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_IsVisible": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_SetRenderPriority": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_SetRenderPriorityI": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_SetValue": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Obj_SetVisible": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "PauseStageScene": [
+    1,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "PlayBGM": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "PlaySE": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "RaiseError": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "ReloadEnemyShotData": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ReloadItemData": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "ReloadPlayerShotData": [
+    1,
+    "stgPlayerFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "RemoveSound": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "RemoveTexture": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "RenderToTextureA1": [
+    4,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "RenderToTextureB1": [
+    3,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "Reset2DCamera": [
+    0,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ResetShader": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "ResetShaderI": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SaveCommonDataAreaA1": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SaveCommonDataAreaA2": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SaveCommonDataAreaToReplayFile": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SaveRenderedTextureA1": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SaveRenderedTextureA2": [
+    6,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SaveReplay": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SaveSnapShotA1": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SaveSnapShotA2": [
+    5,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "Set2DCameraAngleZ": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Set2DCameraFocusX": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Set2DCameraFocusY": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Set2DCameraRatio": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Set2DCameraRatioX": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "Set2DCameraRatioY": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetAreaCommonData": [
+    3,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "SetAutoDeleteObject": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "SetCameraAzimuthAngle": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraElevationAngle": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraFocusX": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraFocusXYZ": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraFocusY": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraFocusZ": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraPerspectiveClip": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraPitch": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraRadius": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraRoll": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCameraYaw": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetCommonData": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "SetDefaultBonusItemEnable": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetDefaultCommonDataArea": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "SetEndSceneScriptPath": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetEventValue": [
+    2,
+    "eventFunction",
+    "source/GcLib/directx/EventScript.cpp"
+  ],
+  "SetFogEnable": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetFogParam": [
+    5,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetForbidPlayerShot": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetForbidPlayerSpell": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetInvalidRenderPriorityA1": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetItemRenderPriorityI": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPauseScriptPath": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetPlayerAutoItemCollectLine": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerClip": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerDownStateFrame": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerInvincibilityFrame": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerLife": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerPower": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerRebirthFrame": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerRebirthLossFrame": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerSpeed": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetPlayerSpell": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetRenderTarget": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetReplayInfo": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetReplaySaveSceneScriptPath": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetReplayUserData": [
+    2,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetScriptArgument": [
+    3,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "SetScriptResult": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "SetShader": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetShaderI": [
+    3,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SetShotAutoDeleteClip": [
+    4,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetShotDeleteEventEnable": [
+    2,
+    "stgShotFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetShotIntersectionCircle": [
+    3,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetShotIntersectionLine": [
+    5,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetShotRenderPriorityI": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetSkipModeKey": [
+    1,
+    "stgControlFunction",
+    "source/TouhouDanmakufu/Common/StgControlScript.cpp"
+  ],
+  "SetStageIndex": [
+    1,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "SetStageMainScript": [
+    1,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "SetStagePlayerScript": [
+    1,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "SetStageReplayFile": [
+    1,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "SetStgFrame": [
+    6,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "SetVirtualKeyState": [
+    2,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "SplitString": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "StartItemScript": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "StartScript": [
+    1,
+    "commonFunction",
+    "source/GcLib/directx/ScriptManager.cpp"
+  ],
+  "StartShotScript": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "StartSlow": [
+    2,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "StartStageScene": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "StopSlow": [
+    1,
+    "stgFunction",
+    "source/TouhouDanmakufu/Common/StgStageScript.cpp"
+  ],
+  "StopSound": [
+    1,
+    "dxFunction",
+    "source/GcLib/directx/DxScript.cpp"
+  ],
+  "TerminateStageScene": [
+    0,
+    "stgPackageFunction",
+    "source/TouhouDanmakufu/Common/StgPackageScript.cpp"
+  ],
+  "ToString": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "TrimString": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "WriteLog": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "acos": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "asin": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "atan": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "atan2": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "atoi": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "ator": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "cos": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "itoa": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "log": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "log10": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "max": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "min": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "rand": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "rtoa": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "rtos": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "sin": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "tan": [
+    1,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ],
+  "vtos": [
+    2,
+    "commonFunction",
+    "source/GcLib/gstd/ScriptClient.cpp"
+  ]
+}

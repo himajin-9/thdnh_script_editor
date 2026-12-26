@@ -1,0 +1,23 @@
+弾幕風 ph3 Script Editor  1.0.0
+
+ZIP をすべて展開してください。
+Windows 11 x64 版は Ph3Editor.exe を起動します。DLL や resources フォルダも必要です。
+ブラウザ版は index.html を Edge または Chrome で開きます。
+ビルド不要です。弾幕風本体は別途用意してください。編集と保存だけなら本体は不要です。
+前の版に上書きせず、新しいフォルダに展開してください。Windows 版は開発者によるコード署名がありません。
+Windows 11 での一部の操作と性能は未確認です。大切な原稿はバックアップを取ってください。
+
+更新と旧版への戻し方
+・原稿を保存し、旧版と作品のコピーを残します。「設定」の入出力で全設定を、辞書とスニペットは
+  それぞれ個別に JSON へ書き出してください。下書きだけに頼らないでください。
+・SHA256SUMS と ZIP の SHA-256 を照合し、別のローカルフォルダに全展開します。
+  旧版と保存領域を共有する場合があります。必要な JSON だけ読み込み、本体と自機を確認します。
+・戻す場合は実行中の本体を止めて全エディタを閉じ、旧版から起動して旧版用の JSON を戻します。
+  新形式を旧版で読み込める保証はありません。
+・弾幕風Reforge 1.0.0 と protocol 1 を対象にします。対応情報、辞書と source-commit.txt は
+  同じ本体ビルドのものを使います。ブラウザ版では本体を起動・停止・静的検査できません。
+
+Codicons © Microsoft Corporation, CC BY 4.0
+https://github.com/microsoft/vscode-codicons
+https://creativecommons.org/licenses/by/4.0/
+Monaco Editor 付属のフォントを変更せず CSS に埋め込んでいます。

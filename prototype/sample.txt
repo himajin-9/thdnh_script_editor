@@ -1,0 +1,14 @@
+#東方弾幕風[Single]
+#ScriptVersion[3]
+#Title["春の試作"]
+#Text["文字コード確認用"]
+
+@Initialize
+{
+  WriteLog("こんにちは、弾幕風");
+}
+
+@MainLoop
+{
+  yield;
+}
