@@ -273,7 +273,7 @@ export function setupSettings(editors: Editor[], models: () => monaco.editor.ITe
     if (!id) return
     event.preventDefault()
     event.stopImmediatePropagation()
-    if (!event.repeat) button(id === 'save' && !window.ph3 ? 'copy' : id).click()
+    if (!event.repeat) button(id === 'save' && button('save').hidden ? 'copy' : id).click()
   }, true)
   return () => Number(state.options.indent)
 }

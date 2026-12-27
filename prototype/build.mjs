@@ -1,5 +1,11 @@
 import { build } from 'esbuild'
-import { copyFile } from 'node:fs/promises'
+import { readFile, writeFile, rm } from 'node:fs/promises'
+
+const tauri = process.argv.includes('--tauri')
+const outdir = tauri ? 'dist-tauri' : 'dist'
+const version = tauri ? JSON.parse(await readFile('src-tauri/tauri.conf.json', 'utf8')).version : ''
+// frontendDist embeds every file. Never carry stale assets into the executable.
+if (tauri) await rm(outdir, { recursive: true, force: true })
 
 // Embed workers so the offline file:// preview does not need a server.
 async function worker(entry) {
@@ -8,6 +14,7 @@ async function worker(entry) {
 }
 await build({
   define: {
+    TAURI_VERSION: JSON.stringify(version),
     EDITOR_WORKER: await worker('monaco-editor/editor/editor.worker.js'),
     SEMANTIC_WORKER: await worker('semantic-worker.ts'),
     EXPORT_WORKER: await worker('export-worker.ts'),
@@ -25,6 +32,9 @@ await build({
   bundle: true,
   minify: true,
   loader: { '.ttf': 'dataurl' },
-  outdir: 'dist'
+  outdir
 })
-await copyFile('index.html', 'dist/index.html')
+const html = await readFile('index.html', 'utf8')
+await writeFile(outdir + '/index.html', tauri
+  ? html.replace("connect-src 'none'", 'connect-src ipc: http://ipc.localhost')
+  : html)

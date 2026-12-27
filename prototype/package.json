@@ -5,14 +5,15 @@
   "version": "1.0.1",
   "scripts": {
     "build": "tsc && node build.mjs",
-    "electron": "npm run build && electron main.cjs",
-    "package:win": "npm run build && python package_win.py"
+    "tauri": "tsc && node build.mjs --tauri && cargo build --manifest-path src-tauri/Cargo.toml --locked --release --target x86_64-pc-windows-msvc --features tauri/custom-protocol"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
     "dompurify": "3.5.2",
     "electron": "45.8.2",
     "esbuild": "0.28.2",
     "monaco-editor": "0.58.0",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   },
   "overrides": {

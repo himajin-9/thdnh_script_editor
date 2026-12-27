@@ -17,7 +17,9 @@ export function diagnosticFile(files:File[], base:string|undefined, path:string)
 }
 
 // One decoder per run. Only completed records are visible until finish().
-export function createRunLog(staticOnly=false) {
+export function createRunLog(staticOnly=false, aliases:[string,string][] = []) {
+  const key = (path:string) => path.replaceAll('\\','/').toLowerCase()
+  const original = new Map(aliases.map(([temporary,source])=>[key(temporary),source]))
   const outcomes = staticOnly ? ['検査成功','','引数不正','入出力失敗','コンパイル失敗','検査の内部エラー'] : runOutcomes
   const decoder = new TextDecoder('utf-8',{fatal:true})
   const rows:Row[] = []
@@ -47,10 +49,19 @@ export function createRunLog(staticOnly=false) {
               !(e.line === null || positive(e.line)) || !(e.column === null || positive(e.column)) ||
               !(e.vmLine === null || positive(e.vmLine))) throw Error()
           diagnostics++
+          if (e.path) e.path = original.get(key(e.path)) ?? e.path
           const position = e.path && e.line ? {path:e.path,line:e.line,column:e.column} : undefined
           const where = (e.path || '元ファイル不明') + '　' + (e.line ? e.line+' 行' : '行不明') +
             (e.column ? ' '+e.column+' 列' : '') + (e.vmLine ? '（VM '+e.vmLine+'）' : '')
-          rows.push({text:e.severity+'　'+e.code+'　'+e.message+'\n'+where,position})
+          let hint = ''
+          if (e.code==='script.compile' && e.message==='Expected a Single script') {
+            hint = '\n本体が原稿を Single と認識できませんでした。コンパイル前の形式判定のため行番号はありません。'+
+              '実行対象のファイルとヘッダーを確認してください。'+
+              (aliases.length ? '' : '日本語の UTF-8 原稿は「文字化け？」から UTF-16LE（BOM 付き）のコピーを試してください。')
+          } else if (e.code==='script.compile' && e.message==='Expected a Player script') {
+            hint = '\n本体が自機を Player と認識できませんでした。自機のファイルとヘッダー、文字コードを確認してください。'
+          }
+          rows.push({text:e.severity+'　'+e.code+'　'+e.message+'\n'+where+hint,position})
           break
         }
         case 'exit':

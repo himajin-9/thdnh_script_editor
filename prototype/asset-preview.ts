@@ -1,7 +1,8 @@
 import type { editor } from 'monaco-editor/editor/editor.api.js'
 import { checkMedia, literalAt, mediaPath, mediaPattern, mediaType } from './media'
 
-export function setupAssets(active: () => editor.IStandaloneCodeEditor, script: () => File | undefined) {
+export function setupAssets(active: () => editor.IStandaloneCodeEditor, script: () => File | undefined,
+  load?: (file: File) => Promise<ArrayBuffer> | undefined) {
   const panel = document.querySelector<HTMLDialogElement>('#assets-panel')!
   const fileInput = panel.querySelector<HTMLInputElement>('#asset-file')!
   const filter = panel.querySelector<HTMLInputElement>('#asset-filter')!
@@ -44,13 +45,13 @@ export function setupAssets(active: () => editor.IStandaloneCodeEditor, script: 
     }
     try {
       const type = mediaType(file.name, file.size)
-      const data = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const data = await (load?.(file) ?? new Promise<ArrayBuffer>((resolve, reject) => {
         const pending = reader = new FileReader()
         pending.onload = () => resolve(pending.result as ArrayBuffer)
         pending.onerror = () => reject(pending.error)
         pending.onabort = () => reject(new DOMException('中止', 'AbortError'))
         pending.readAsArrayBuffer(file)
-      })
+      }))
       if (generation !== ticket || !panel.open) return
       reader = undefined
       checkMedia(type, new Uint8Array(data))

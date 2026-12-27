@@ -2,3 +2,6 @@
 /prototype/.venv/
 /prototype/dist/
 /prototype/out/
+/prototype/dist-tauri/
+/prototype/src-tauri/target/
+/prototype/src-tauri/gen/

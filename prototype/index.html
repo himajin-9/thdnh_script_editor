@@ -248,6 +248,13 @@
     #vector-reset {float:none;margin:6px 0 12px}
     #vector-panel small {margin:8px 0 12px}
     @media (max-width:640px) {#vector-layout {grid-template-columns:1fr}}
+    #context-help {position:fixed;z-index:10000;pointer-events:none;box-sizing:border-box;
+      width:max-content;max-width:min(25em,calc(100vw - 16px));padding:9px 12px;
+      background:var(--panel);color:var(--fg);border:1px solid var(--border);
+      border-left:3px solid var(--accent);border-radius:6px;box-shadow:0 4px 16px #0005;
+      font:13px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+    #engine-source {margin:0 0 6px;line-height:1.5}
+    #engine-risk {color:var(--warn);margin:6px 0;line-height:1.5}
     #engine-panel {width:min(760px,86vw);overflow-wrap:anywhere}
     #engine-panel button:not(form button) {float:none}
     #engine-settings {border:1px solid var(--border);border-radius:6px;margin:10px 0;padding:10px}
@@ -256,6 +263,10 @@
     #engine-settings select {min-width:0;flex:1;background:var(--bg);color:var(--fg);padding:6px}
     #engine-settings span {width:6em}
     #engine-settings small {margin:8px 0 0;line-height:1.5}
+    #engine-summary {cursor:help}
+    #engine-help {margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);
+      background:var(--bg);font-size:13px;line-height:1.6;min-height:3.2em}
+    #engine-help strong {margin-right:6px}
     #engine-log {max-height:40vh;overflow:auto}
     #engine-log div {white-space:pre-wrap;padding:8px;border-bottom:1px solid var(--border)}
     #engine-log button {display:block;margin-top:6px}
@@ -304,7 +315,7 @@
       <div id="include-settings" hidden>
         <label><input id="module-enabled" type="checkbox"> 本体フォルダに設定</label>
         <div id="module-options" hidden>
-          <label>本体の場所（#include 用）<input id="module-path" placeholder="本体フォルダの絶対パス" spellcheck="false" autocomplete="off"></label>
+          <label>本体の場所（#include 用）<input id="module-path" placeholder="C:\Games\ph3" spellcheck="false" autocomplete="off"></label>
           <small id="module-help"></small>
         </div>
       </div>
@@ -357,12 +368,32 @@
     <h2>本体連携　<span id="engine-editor-version"></span></h2>
     <fieldset id="engine-settings" hidden>
       <legend>実行設定</legend>
+      <div id="engine-source"></div>
+      <label id="engine-stage-label" hidden><input type="checkbox" id="engine-stage" checked>原本を変更せず、include 先も UTF-16LE に一時変換（推奨）</label>
+      <div id="engine-risk" hidden>
+        Reforge 1.0.1 は UTF-8 を Shift_JIS として読むため、原本のままでは文字化けする場合があります。
+        <button id="engine-convert" type="button">文字コードの確認・別名保存…</button>
+      </div>
       <button id="engine-add" type="button">本体フォルダを選択…</button>
       <button id="engine-refresh" type="button" disabled>再検索</button>
       <button id="engine-remove" type="button" disabled>履歴から削除</button>
       <label><span>本体・作業先</span><select id="engine-folders"><option value="">毎回手動で選択</option></select></label>
       <label id="engine-player-row"><span>自機</span><select id="engine-players"></select></label>
-      <small id="engine-summary" role="status"></small>
+      <small id="engine-summary" role="status" tabindex="0"></small>
+      <div id="engine-help">
+        <div id="help-summary"><strong>設定ファイルとは？</strong>本体の config.exe で設定を保存すると、th_dnh.exe と同じ場所に config.dat ができます。手動選択ではこの config.dat を選んでください。</div>
+        <div id="help-stage" hidden><strong>一時変換</strong>開いている原稿は編集内容を使います。各原稿と同じ場所にコピーを作り、終了後に削除します。オフにすると保存済みの原本を使います。</div>
+        <div id="help-add" hidden><strong>本体フォルダ</strong>th_dnh.exe が入っているフォルダを選びます。設定ファイルと自機を自動で探します。</div>
+        <div id="help-refresh" hidden><strong>再検索</strong>設定を保存したり自機を追加したりした後に押すと、選択中の本体フォルダをもう一度調べます。</div>
+        <div id="help-remove" hidden><strong>履歴から削除</strong>選択中の本体を一覧から外します。本体や原稿のファイルは残ります。</div>
+        <div id="help-folders" hidden><strong>本体・作業先</strong>実行に使う本体を履歴から選びます。初めて使うときは「本体フォルダを選択…」を押してください。</div>
+        <div id="help-players" hidden><strong>自機</strong>プレイヤーが操作するキャラクターのスクリプトです。本体の script/player 内の候補から選ぶか、実行時にファイルを指定します。</div>
+        <div id="help-check" hidden><strong>照合</strong>本体を起動せず、実行ファイルと同じ場所にある th_dnh.exe.editor.json の情報と一致するか確認します。</div>
+        <div id="help-query" hidden><strong>照会</strong>確認後に本体を起動して、対応する連携機能を調べます。原稿は実行しません。</div>
+        <div id="help-static" hidden><strong>静的検査</strong>弾幕を再生せず、本体で原稿の誤りを調べます。自機と config.dat は不要です。</div>
+        <div id="help-start" hidden><strong>現在の原稿を実行</strong>自機と本体の設定ファイル（config.dat）を使います。選択画面では config.exe で保存した config.dat を選びます。信頼できる原稿だけを実行してください。</div>
+        <div id="help-stop" hidden><strong>停止</strong>この画面で開始した実行に停止を依頼します。別に起動した本体には影響しません。</div>
+      </div>
     </fieldset>
     <button id="engine-check">本体を選んで照合</button>
     <button id="engine-query" hidden>本体を選んで照会…</button>

@@ -1,0 +1,16 @@
+{
+  "productName": "Ph3 Editor",
+  "version": "1.1.0",
+  "identifier": "dev.himajin9.ph3.editor",
+  "build": { "frontendDist": "../dist-tauri" },
+  "app": {
+    "windows": [
+      { "title": "弾幕風 ph3 · Script Editor", "create": false, "width": 1080, "height": 750, "dragDropEnabled": false }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/editor.ico"],
+    "windows": { "webviewInstallMode": { "type": "skip" } }
+  }
+}

@@ -11,7 +11,7 @@ interface Window {
         folders:{id:string,root:string}[],selected:string,players:{id:string,name:string}[],player:string,
         config:boolean,manifest:boolean,partial:boolean,unavailable:boolean,message:string
       }>
-      start(drafts:{id:string,version:string}[],check:boolean,folderId:string):Promise<string|{id:string,log:string}>
+      start(drafts:{id:string,version:string}[],check:boolean,folderId:string):Promise<string|{id:string,log:string,aliases?:[string,string][]}>
       diagnostic(id:string,name:string):Promise<{id:string,stamp:string,name:string,bytes:Uint8Array}|undefined>
       poll(id:string):Promise<{bytes?:Uint8Array,failed:boolean,hasLog:boolean,finished:boolean,code?:number|null,launchError:boolean,helperError:boolean}>
       stop(id:string):Promise<boolean>

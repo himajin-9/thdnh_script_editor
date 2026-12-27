@@ -5,7 +5,7 @@ type Session = Omit<ExportSettings,'mode'> & {
   read:(path:string)=>Promise<Input|undefined>, verify:(disk:boolean)=>Promise<boolean>
 }
 
-export function setupExport(start:()=>Session, focus:()=>void) {
+export function setupExport(start:()=>Session, focus:()=>void, saveAnalysis?:NonNullable<Window['ph3']>['exportAnalysis']) {
   const el = (id:string) => document.getElementById('ai-'+id)!
   const panel = el('panel') as HTMLDialogElement
   const mode = el('mode') as HTMLSelectElement
@@ -115,8 +115,8 @@ export function setupExport(start:()=>Session, focus:()=>void) {
       if (clipboard) {
         await navigator.clipboard.writeText(data.text)
         message = 'コピーしました。'
-      } else if (window.ph3) {
-        message = await window.ph3.exportAnalysis(new TextEncoder().encode(data.text),current.ids,current.versions())
+      } else if (saveAnalysis) {
+        message = await saveAnalysis(new TextEncoder().encode(data.text),current.ids,current.versions())
       } else {
         const link = document.createElement('a')
         link.href = URL.createObjectURL(new Blob([data.text],{type:'text/plain;charset=utf-8'}))
@@ -126,8 +126,8 @@ export function setupExport(start:()=>Session, focus:()=>void) {
         message = 'ダウンロード先を確認してください。'
       }
       if (session === current) status.textContent = (data.unresolved.length ? '不完全　' : '') + message
-    } catch {
-      if (session === current) status.textContent = '出力できません。権限や保存先を確認してください。'
+    } catch (error) {
+      if (session === current) status.textContent = typeof error==='string' ? error : '出力できません。権限や保存先を確認してください。'
     } finally {
       if (session === current) { writing = false; buttons() }
     }

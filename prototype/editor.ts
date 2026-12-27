@@ -1,6 +1,7 @@
+import { setupContextHelp } from './context-help'
 import { readMode, conversionHelp } from './encoding'
 import { version as appVersion } from './package.json'
-import { setupEngine } from './engine-panel'
+import { setupEngine, type EngineCandidate } from './engine-panel'
 import { diagnosticFile } from './engine-log'
 import { setupAssets } from './asset-preview'
 import { setupExport } from './export-panel'
@@ -33,6 +34,62 @@ import sample from './sample.txt'
 
 const editorWorkerUrl = URL.createObjectURL(new Blob([EDITOR_WORKER], { type: 'text/javascript' }))
 self.MonacoEnvironment = { getWorker: () => new Worker(editorWorkerUrl) }
+
+declare const TAURI_VERSION: string
+
+// Only the native picker grants access. No path crosses the IPC boundary.
+async function invoke<T>(command:string, payload:object, options?:{headers:Record<string,string>}):Promise<T> {
+  const host = (window as Window & {
+    __TAURI_INTERNALS__?: { invoke<T>(command:string, payload:object, options?:object): Promise<T> }
+  }).__TAURI_INTERNALS__
+  if (!host) throw Error('Windows 保存機能を利用できません。')
+  return options ? host.invoke(command,payload,options) : host.invoke(command,payload)
+}
+
+function outputPayload(bytes:Uint8Array,ids:string[],versions:{id:string,version:string}[] = []) {
+  const header = new TextEncoder().encode(JSON.stringify([ids,versions.map(v=>[v.id,v.version])])+'\n')
+  const payload = new Uint8Array(header.length+bytes.length)
+  payload.set(header)
+  payload.set(bytes,header.length)
+  return payload
+}
+
+const windowsFiles = TAURI_VERSION ? {
+  async saveCopy(bytes:Uint8Array,ids:string[]):Promise<{message:string,id?:string,stamp?:string,name?:string}> {
+    const saved = await invoke<[string,string,string] | null>('save_new_copy',outputPayload(bytes,ids))
+    if (!saved) return {message:'保存をキャンセルしました。'}
+    const [id,stamp,name] = saved
+    return {id,stamp,name,message:'コピーを保存しました。編集対象を '+name+' に切り替えました。'}
+  },
+  async exportAnalysis(bytes:Uint8Array,ids:string[],versions:{id:string,version:string}[]) {
+    return await invoke<boolean>('export_analysis',outputPayload(bytes,ids,versions))
+      ? '解析用テキストを保存しました。' : '保存をキャンセルしました。'
+  },
+  async open(backup:boolean) {
+    const result = await invoke<[string,string,string,number[]] | null>('open_document',{backup})
+    if (!result) return
+    const [id, stamp, name, data] = result
+    return {id, stamp, name, bytes:new Uint8Array(data)}
+  },
+  async diagnostic(id:string,path:string) {
+    const result = await invoke<[string,string,string,number[]] | null>('diagnostic_source',{id,path})
+    if (!result) return
+    const [key,stamp,name,data] = result
+    return {id:key,stamp,name,bytes:new Uint8Array(data)}
+  },
+  stamp: (id:string) => invoke<string>('document_stamp',{id}),
+  reload: (id:string) => invoke<[string,number[]]>('reload_document',{id}),
+  async overwrite(id:string, original:Uint8Array, bytes:Uint8Array, keep:number, stamp:string) {
+    const payload = new Uint8Array(original.length + bytes.length)
+    payload.set(original)
+    payload.set(bytes,original.length)
+    const [next, clean] = await invoke<[string,boolean]>('overwrite_document',payload,{headers:{
+      'document-id':id, 'document-stamp':stamp, 'original-length':String(original.length), 'history-limit':String(keep)
+    }})
+    return {stamp:next, message:clean ? '保存しました' : '保存しました（古い履歴の整理に失敗）'}
+  }
+} : undefined
+const disk = windowsFiles ?? window.ph3
 
 // Lexical colors remain available during analysis.
 monaco.languages.register({ id: 'ph3' })
@@ -120,9 +177,11 @@ function updatePosition() {
 
 const reload = byId('reload') as HTMLButtonElement
 function updateReload(tab: Tab) {
+  if (windowsFiles) byId('mode').textContent = tab.id ? 'Windows · 上書き対応' : 'Windows · 初回は別名保存'
   reload.hidden = !tab.file && !tab.id
   reload.textContent = tab.external ? tab.external + (dirty(tab) ? '・競合' : '・再読込') : '再読込'
-  reload.title = dirty(tab) ? '編集を保護中。先に別名保存してください。' : '同じ原稿を選び直して確認'
+  reload.title = dirty(tab) ? '編集を保護中。先に別名保存してください。' :
+    windowsFiles && tab.id ? '開いた原稿を再読込' : '同じ原稿を選び直して確認'
   reload.disabled = dirty(tab)
 }
 
@@ -255,11 +314,92 @@ function newDocument() {
 byId('new').onclick = () => { if (!busy) newDocument() }
 byId('find').onclick = () => editor.trigger('toolbar', 'actions.find', null)
 replace.onclick = () => editor.trigger('toolbar', 'editor.action.startFindReplaceAction', null)
-byId('open').onclick = () => { if (!busy) file.click() }
+if (windowsFiles) byId('open').title = 'Ctrl+O　原稿を開く / Shift+クリック　複数選択（初回は別名保存）'
+byId('open').onclick = async event => {
+  if (busy) return
+  if (!windowsFiles || event.shiftKey) return file.click()
+  busy = true
+  try {
+    const input = await windowsFiles.open(false)
+    if (!input) return
+    const existing = tabs.find(t => t.id === input.id)
+    if (existing) return activate(existing)
+    const tab = show(readSource(input.bytes, readMode()), input.name)
+    tab.id = input.id
+    tab.stamp = input.stamp
+    const match = folderFile(tab)
+    if (match) {
+      tab.file = match
+      tab.label.title = match.webkitRelativePath
+      byId('path').textContent = tab.label.title
+      refreshSnapshot(tab,input.bytes)
+      invalidate()
+    }
+    updateReload(tab)
+  } catch (error) { status.textContent = error instanceof TypeError ? conversionHelp : String(error) }
+  finally { busy = false }
+}
 
 type Identity = { id: string, stamp: string }
 const identities = new WeakMap<File, Identity>()
 let folder: File[] = []
+let nativeRoot: string | undefined
+const mediaReaders = new WeakMap<File, () => Promise<ArrayBuffer>>()
+
+function folderFileFrom(path:string, parts:BlobPart[]) {
+  const item = new File(parts,path.split('/').at(-1)!)
+  Object.defineProperty(item,'webkitRelativePath',{value:path})
+  return item
+}
+
+// Supply real File snapshots to Monaco, search and export workers. Never send
+// paths from the UI to the host, even for includes and media previews.
+async function pickFolder() {
+  if (busy) return
+  busy = true
+  try {
+    if (!await invoke<boolean>('choose_folder',{})) return
+    status.textContent = 'フォルダを確認中…'
+    type Entry = [string,string,string,number]
+    const [root,entries,skipped,engine] = await invoke<[string,Entry[],number,EngineCandidate | null]>('scan_folder',{})
+    const selected:File[] = []
+    for (let i=0; i<entries.length; i+=8) {
+      const batch = await Promise.all(entries.slice(i,i+8).map(async ([relative,id,stamp,size]) => {
+        const path = root.split('/').at(-1) + '/' + relative
+        const load = async () => {
+          const data = await invoke<ArrayBuffer>('folder_bytes',{id,stamp})
+          if (data.byteLength !== size) throw Error('ファイルが変更されました。フォルダを選択し直してください。')
+          return data
+        }
+        if (/\.(txt|dnh|dat)$/i.test(relative)) {
+          const item = folderFileFrom(path,[await load()])
+          identities.set(item,{id,stamp})
+          return item
+        }
+        const item = folderFileFrom(path,[])
+        Object.defineProperty(item,'size',{value:size})
+        mediaReaders.set(item,load)
+        return item
+      }))
+      selected.push(...batch)
+    }
+    return {selected,root,skipped,engine}
+  } catch (error) {
+    status.textContent = 'フォルダを開けません。' + String(error)
+  } finally { busy = false }
+}
+
+// File objects are immutable. Replace the snapshot after a successful save
+// or reload so closing and reopening the tab cannot restore obsolete bytes.
+function refreshSnapshot(tab:Tab, bytes:Uint8Array) {
+  if (!tab.file || !tab.id || !tab.stamp) return
+  const index = folder.indexOf(tab.file)
+  if (index < 0) return
+  const next = folderFileFrom(tab.file.webkitRelativePath,[new Uint8Array(bytes)])
+  identities.set(next,{id:tab.id,stamp:tab.stamp})
+  stale.add(tab.file)
+  folder[index] = tab.file = next
+}
 const moduleEnabled = byId('module-enabled') as HTMLInputElement
 const modulePath = byId('module-path') as HTMLInputElement
 function includeBase() {
@@ -307,6 +447,11 @@ async function openFiles(inputs: File[]) {
         if (existing) {
           activate(existing)
           continue
+        }
+        const identity = identities.get(input)
+        if (windowsFiles && identity && await windowsFiles.stamp(identity.id) !== identity.stamp) {
+          stale.add(input)
+          invalidate()
         }
         if (stale.has(input)) throw Error('フォルダを選択し直してください。')
         if (input.size > 4 * 1024 * 1024) throw Error('4 MiB を超えています。')
@@ -396,8 +541,13 @@ const changeFolder = setupSearch({
   }
 })
 const changeAssets = setupAssets(() => editor, () =>
-  current?.file && folder.includes(current.file) ? current.file : undefined)
-setupTree(input => openFiles([input]), async (files, selected) => {
+  current?.file && folder.includes(current.file) ? current.file : undefined,
+  file => mediaReaders.get(file)?.())
+setupTree(input => {
+  const identity = identities.get(input)
+  const latest = windowsFiles && identity && folder.find(f => identities.get(f)?.id === identity.id)
+  void openFiles([latest || input])
+}, async (files, {selected,root,skipped,engine}) => {
   if (busy) return false
   busy = true
   try {
@@ -407,6 +557,9 @@ setupTree(input => openFiles([input]), async (files, selected) => {
       }
     }
     recent = []
+    nativeRoot = root
+    if (windowsFiles) detectEngine(engine)
+    if (root) status.textContent = skipped ? 'リンク・上限超過・読込不可など ' + skipped + ' 件を除外しました。' : ''
     changeAssets(selected)
     folder = files.filter(f => !window.ph3 || identities.has(f))
     if (files.length !== folder.length) status.textContent = '確認できないファイルを除外しました。'
@@ -421,17 +574,17 @@ setupTree(input => openFiles([input]), async (files, selected) => {
       }
     }
     byId('include-settings').hidden = !folder.length
-    moduleEnabled.checked = false
-    modulePath.value = folder.length ? window.ph3?.pickerRoot?.(folder[0]) ?? '' : ''
+    moduleEnabled.checked = !!root && !!folder.length
+    modulePath.value = folder.length ? root ?? window.ph3?.pickerRoot?.(folder[0]) ?? '' : ''
     updateIncludeBase()
     invalidate()
     return true
   } finally { busy = false }
-})
+}, TAURI_VERSION ? pickFolder : undefined)
 
 // Check metadata only. Never replace an open model in the background.
 async function monitor() {
-  if (!window.ph3 || busy) return
+  if (!disk || busy) return
   const watched = new Map<string, Identity>()
   for (const file of semantics.dependencies()) {
     const item = identities.get(file)
@@ -440,7 +593,7 @@ async function monitor() {
   for (const {id, stamp} of tabs) if (id && stamp) watched.set(id, {id, stamp})
   const initial = folder
   for (const {id, stamp} of watched.values()) {
-    const now = await window.ph3.stamp(id)
+    const now = await disk.stamp(id)
     if (busy || folder !== initial) return
     const tab = tabs.find(t => t.id === id)
     if (tab && tab.stamp !== stamp) continue
@@ -455,7 +608,7 @@ async function monitor() {
     invalidate()
   }
 }
-if (window.ph3) {
+if (disk) {
   const poll = async () => {
     try { await monitor() }
     catch { status.textContent = '外部変更の確認に失敗しました。' }
@@ -512,10 +665,25 @@ byId('encoding-help').onclick = () => {
 }
 
 const fresh = byId('fresh') as HTMLInputElement
-reload.onclick = () => {
+reload.onclick = async () => {
   const tab = current
   if (!tab || busy || dirty(tab)) return
   const before = version(tab)
+  if (windowsFiles && tab.id) {
+    busy = true
+    try {
+      const [stamp,data] = await windowsFiles.reload(tab.id)
+      const source = readSource(new Uint8Array(data),readMode())
+      if (current !== tab || dirty(tab) || version(tab) !== before) throw Error('編集中のため中止しました。')
+      if (!confirm(tab.name + ' を再読込し、取り消し履歴を消去しますか？')) return
+      tab.stamp = stamp
+      refreshSnapshot(tab,source.bytes)
+      tab.external = undefined
+      replaceSource(tab,source)
+    } catch (error) { status.textContent = error instanceof TypeError ? conversionHelp : String(error) }
+    finally { busy = false }
+    return
+  }
   fresh.value = ''
   fresh.onchange = async () => {
     const input = fresh.files?.[0]
@@ -549,10 +717,10 @@ file.onchange = () => {
 
 const drafts = byId('drafts') as HTMLSelectElement
 const recovery = byId('recovery') as HTMLDialogElement
-byId('save').hidden = !window.ph3
-byId('backup').hidden = !window.ph3
-byId('history-options').hidden = !window.ph3
-byId('mode').textContent = window.ph3 ? '' : 'ダウンロード保存'
+byId('save').hidden = !disk
+byId('backup').hidden = !disk
+byId('history-options').hidden = !disk
+byId('mode').textContent = window.ph3 ? '' : TAURI_VERSION ? 'Windows · 初回は別名保存' : 'ダウンロード保存'
 
 function cancelDraft(tab: Tab) {
   clearTimeout(tab.timer)
@@ -603,11 +771,11 @@ byId('recover').onclick = () => {
 }
 
 byId('backup').onclick = async () => {
-  if (busy || !window.ph3) return
+  if (busy || !disk) return
   recovery.close()
   busy = true
   try {
-    const copy = await window.ph3.backup()
+    const copy = windowsFiles ? await windowsFiles.open(true) : await window.ph3!.backup()
     if (!copy) return
     const fallback = readMode()
     show(readSource(copy.bytes, fallback), copy.name)
@@ -635,24 +803,27 @@ async function save(asCopy: boolean, convertCopy = false) {
       bytes = exportBytes(source, content, true)
     }
     if (bytes.length > 4 * 1024 * 1024) throw Error('保存上限は 4 MiB です。')
-    if (window.ph3) {
+    if (disk) {
       const updated = readSource(bytes, source.format === 'CP932' ? 'CP932' : 'UTF-8')
       if (!asCopy && tab.id) {
         if (!dirty(tab)) {
           status.textContent = '変更はありません。'
           return
         }
-        if (tab.external || await window.ph3.stamp(tab.id) !== tab.stamp) {
+        if (tab.external || !tab.stamp || await disk.stamp(tab.id) !== tab.stamp) {
           throw Error('外部で変更または削除されました。別名保存してください。')
         }
         const keep = Number((byId('keep') as HTMLSelectElement).value)
-        const result = await window.ph3.overwrite(tab.id, source.bytes, bytes, keep)
+        const result = windowsFiles
+          ? await windowsFiles.overwrite(tab.id,source.bytes,bytes,keep,tab.stamp)
+          : await window.ph3!.overwrite(tab.id,source.bytes,bytes,keep)
         status.textContent = result.message
         if (!result.message.startsWith('保存しました')) return
         tab.stamp = result.stamp
-        if (tab.file) stale.add(tab.file)
+        if (windowsFiles) refreshSnapshot(tab,bytes)
+        else if (tab.file) stale.add(tab.file)
       } else {
-        const result = await window.ph3.saveCopy(bytes, tabs.flatMap(t => t.id ? [t.id] : []))
+        const result = await disk.saveCopy(bytes, tabs.flatMap(t => t.id ? [t.id] : []))
         status.textContent = result.message
         if (!result.id || !result.name) return
         tab.stamp = result.stamp
@@ -660,6 +831,7 @@ async function save(asCopy: boolean, convertCopy = false) {
         tab.file = undefined
         semantics.schedule()
         tab.name = tab.label.title = result.name
+        if (windowsFiles && current===tab && !document.querySelector('dialog[open]')) editor.focus()
         tab.item.lastElementChild!.setAttribute('aria-label', tab.name + ' を閉じる')
         if (left.getModel() === tab.model) byId('left-title').textContent = tab.name
         if (right.getModel() === tab.model) byId('right-title').textContent = tab.name
@@ -750,12 +922,12 @@ function exportSession() {
     }
     return true
   }
-  async function verify(disk:boolean) {
+  async function verify(checkDisk:boolean) {
     if (!unchanged()) return false
-    if (disk) for (const {file,id,stamp} of checked.values()) {
-      if (window.ph3 && id) {
-        if (await window.ph3.stamp(id) !== stamp) return false
-        if (file && !await window.ph3.verifyExportFile(file,id)) return false
+    if (checkDisk) for (const {file,id,stamp} of checked.values()) {
+      if (disk && id) {
+        if (await disk.stamp(id) !== stamp) return false
+        if (file && window.ph3 && !await window.ph3.verifyExportFile(file,id)) return false
       } else if (file) {
         // Chromium rejects a stale picker snapshot when the backing file has changed.
         await file.slice(0,1).arrayBuffer()
@@ -782,22 +954,27 @@ function exportSession() {
   return {root,moduleRoot,context,encoding,versions,paths:[...available.keys()],read,verify,
     ids:tabs.flatMap(t=>t.id ? [t.id] : []),dictionary:catalog.doc.revision}
 }
-setupExport(exportSession, () => editor.focus())
+setupExport(exportSession, () => editor.focus(), disk?.exportAnalysis)
 setupComparison(tabs, () => busy ? undefined : current, () => editor, dirty)
 show(readSource(new TextEncoder().encode(sample), 'UTF-8'), 'sample.txt')
 requestAnimationFrame(() => requestAnimationFrame(() => {
   document.title = '弾幕風 ph3 · 編集可能'
 }))
 
-byId('engine-editor-version').textContent = 'エディタ '+appVersion
-setupEngine(async ({path,line,column},run) => {
+byId('engine-editor-version').textContent = 'エディタ '+(TAURI_VERSION || appVersion)
+const stageRun = byId('engine-stage') as HTMLInputElement
+byId('engine-stage-label').hidden = !TAURI_VERSION
+let stagedRun:string|undefined
+let stagedVersions = new Map<string,number>()
+const detectEngine = setupEngine(async ({path,line,column},run) => {
   if (busy) return '処理の終了を待ってください。'
-  const nativeBase = folder.length ? window.ph3?.pickerRoot?.(folder[0]) : undefined
+  const nativeBase = folder.length ? nativeRoot ?? window.ph3?.pickerRoot?.(folder[0]) : undefined
   let target = diagnosticFile(folder,nativeBase,path)
-  if (!target && run && window.ph3?.linked?.diagnostic) {
+  const diagnostic = windowsFiles?.diagnostic ?? window.ph3?.linked?.diagnostic
+  if (!target && run && diagnostic) {
     busy = true
     try {
-      const result = await window.ph3.linked.diagnostic(run,path)
+      const result = await diagnostic(run,path)
       if (result) {
         const existing = tabs.find(t=>t.id===result.id)
         if (existing && existing.stamp!==result.stamp) return '外部変更があります。原稿を確認してください。'
@@ -809,7 +986,8 @@ setupEngine(async ({path,line,column},run) => {
   if (!run || !nativeBase) target ??= diagnosticFile(folder,includeBase(),path)
   if (!target) return '原稿を特定できません。「フォルダを開く」で対象の原稿を含むフォルダを選択してください。'
   const tab = findTab(target)
-  if (stale.has(target) || tab?.external || (tab && dirty(tab)))
+  const snapshot = run && run===stagedRun && tab ? stagedVersions.get(tab.key) : undefined
+  if (stale.has(target) || tab?.external || (tab && (snapshot===undefined ? dirty(tab) : snapshot!==tab.model.getVersionId())))
     return '未保存または外部変更があります。原稿を確認してください。'
   await openFiles([target])
   if (!current || current !== findTab(target)) return status.textContent || conversionHelp
@@ -822,15 +1000,64 @@ setupEngine(async ({path,line,column},run) => {
 },()=>editor.focus(),async (linked,check,folderId)=>{
   const tab = current
   if (!tab || busy) return '原稿を開いて処理の終了を待ってください。'
-  if (tabs.some(t=>t.external || (t!==tab && dirty(t)))) return '他の未保存原稿や外部変更を確認してください。'
-  if (!tab.id || dirty(tab)) {
+  const temporary = TAURI_VERSION && stageRun.checked
+  if (tabs.some(t=>t.external || (!temporary && t!==tab && dirty(t)))) return '他の未保存原稿や外部変更を確認してください。'
+  if (TAURI_VERSION && !temporary && tab.id && dirty(tab)) return '未保存の変更があります。一時変換をオンにするか、先に保存してください。'
+  if (!tab.id || (!temporary && dirty(tab))) {
     if (!confirm(check ? '現在の原稿を保存して静的検査に進みますか？' : '現在の原稿を保存して実行準備に進みますか？')) return '実行を取り消しました。'
     await save(false)
   }
-  if (current!==tab || busy || tabs.some(t=>dirty(t) || t.external) || !tab.id)
+  if (current!==tab || busy || tabs.some(t=>(!temporary && dirty(t)) || t.external) || !tab.id)
     return '保存状態を確認してください。実行を中止しました。'
   const drafts = [tab,...tabs.filter(t=>t!==tab && t.id)].map(t=>({id:t.id!,version:t.stamp ?? ''}))
   busy = true
+  showEngineSource()
   try { return await linked.start(drafts,check,folderId) }
   finally { busy = false }
-})
+}, TAURI_VERSION ? {
+  chooseLog: () => invoke('choose_log',{}),
+  pollLog: async id => new Uint8Array(await invoke<ArrayBuffer>('poll_log',{id})),
+  closeLog: id => invoke('close_log',{id}),
+  history: () => invoke('engine_history',{}),
+  remember: (id,player,remove) => invoke('remember_engine',{id,player,remove}),
+  discover: id => invoke('discover_inputs',{id}),
+  chooseInput: player => invoke('choose_input',{player}),
+  start: async (id,drafts,check,game) => {
+    const versions = new Map<string,number>()
+    const texts = stageRun.checked ? drafts.map(([key])=>{
+      const t = tabs.find(tab=>tab.id===key)
+      if (!t || t.external) throw Error('原稿を確認してください。')
+      versions.set(t.key,t.model.getVersionId())
+      return t.model.getValue()
+    }) : null
+    const result = await invoke<[string,string,[string,string][]]>('start_run',{id,drafts,check,game,texts})
+    stagedRun = result[0]
+    stagedVersions = versions
+    return result
+  },
+  stop: id => invoke('stop_run',{id}),
+  async poll(id) {
+    const [data,failed,hasLog,finished,code] = await invoke<[number[],boolean,boolean,boolean,number|null]>('poll_run',{id})
+    return {bytes:data.length ? new Uint8Array(data) : undefined,failed,hasLog,finished,code,launchError:false,helperError:false}
+  },
+  choose: () => invoke<EngineCandidate | null>('choose_engine',{}),
+  inspect: (id,probe) => invoke<string>('inspect_engine',{id,probe})
+} : undefined)
+
+
+setupContextHelp()
+
+// Version 1 of the engine protocol reads raw files, not the editor's decoded model.
+function showEngineSource() {
+  const tab = current
+  byId('engine-source').textContent = tab ? '対象の原稿　'+tab.name+'　'+tab.source.format : ''
+  byId('engine-risk').hidden = !tab || !tab.source.format.startsWith('UTF-8') ||
+    (tab.source.format==='UTF-8' && !/[^\x00-\x7f]/.test(tab.model.getValue()))
+}
+byId('engine').addEventListener('click',showEngineSource)
+byId('engine-convert').onclick = ()=>{
+  if (busy) return
+  const panel = byId('engine-panel') as HTMLDialogElement
+  panel.close()
+  byId('encoding-help').click()
+}

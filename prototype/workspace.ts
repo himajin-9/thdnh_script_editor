@@ -1,4 +1,8 @@
-export function setupTree(open: (file: File) => void, changed: (files: File[], selected: File[]) => Promise<boolean>) {
+type Selection = { selected: File[], root?: string, skipped?: number, engine?: [number,string] | null }
+
+export function setupTree(open: (file: File) => void,
+  changed: (files: File[], selection: Selection) => Promise<boolean>,
+  pick?: () => Promise<Selection | undefined>) {
   const input = document.querySelector<HTMLInputElement>('#directory')!
   const tree = document.getElementById('tree')!
   const panel = document.querySelector('aside')!
@@ -8,12 +12,21 @@ export function setupTree(open: (file: File) => void, changed: (files: File[], s
     toggle.setAttribute('aria-expanded', String(show))
   }
   toggle.onclick = () => visible(panel.hidden)
-  document.getElementById('folder')!.onclick = () => input.click()
-  input.onchange = async () => {
+  const button = document.getElementById('folder')!
+  if (pick) button.title = 'フォルダを選択 / Shift+クリックで初回は別名保存の一覧を開く'
+  button.onclick = async event => {
+    if (!pick || event.shiftKey) return input.click()
+    const selection = await pick()
+    if (selection) await render(selection)
+  }
+  input.onchange = () => {
     const selected = Array.from(input.files || [])
-    const files = selected.filter(file => /\.(txt|dnh|dat)$/i.test(file.name))
     input.value = ''
-    if (!await changed(files, selected)) return
+    if (selected.length) void render({selected})
+  }
+  async function render(selection: Selection) {
+    const files = selection.selected.filter(file => /\.(txt|dnh|dat)$/i.test(file.name))
+    if (!await changed(files, selection)) return
     tree.replaceChildren()
     visible(true)
     if (!files.length) {
