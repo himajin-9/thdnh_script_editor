@@ -1,4 +1,4 @@
-弾幕風 ph3 Script Editor  1.0.0
+弾幕風 ph3 Script Editor  1.0.1
 
 ZIP をすべて展開してください。
 Windows 11 x64 版は Ph3Editor.exe を起動します。DLL や resources フォルダも必要です。

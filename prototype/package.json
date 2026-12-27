@@ -2,7 +2,7 @@
   "name": "ph3-editor",
   "productName": "Ph3 Editor",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "build": "tsc && node build.mjs",
     "electron": "npm run build && electron main.cjs",

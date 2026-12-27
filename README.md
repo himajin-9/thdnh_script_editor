@@ -1,12 +1,14 @@
-# Ph3 Editor 1.0.0
+# Ph3 Editor 1.0.1
 
 弾幕風 ph3 向けの独立したスクリプトエディタです。本体や作品は含みません。ソースからの手順は [BUILD](BUILD.md)、制約は [KNOWN-ISSUES](KNOWN-ISSUES.md) を参照してください。
 
-配布 ZIP は SHA256SUMS と PowerShell の Get-FileHash で照合し、新規フォルダに全展開します。Windows 11 x64 は Ph3Editor.exe を起動します。ブラウザ版は Edge または Chrome で index.html を開きます。更新前に原稿を複製し、設定・辞書・スニペットを個別に書き出してください。戻す場合は本体・エディタを閉じて保存しておいた旧版を起動し、旧版の設定を復元します。
+[推奨版の添付先](https://github.com/himajin-9/thdnh_script_editor/releases/tag/v1.0.1) ・ [操作ガイド](Ph3Editor-1.0.1-guide.md) ・ [本体リファレンス](https://github.com/himajin-9/thdnh_reforge/blob/fd4cce7c71694952340f34db4333933244a0e11f/docs/reference/README.md)
+
+今回の配布対象はブラウザ版のみです。配布 ZIP は SHA256SUMS と PowerShell の Get-FileHash で照合し、新規フォルダに全展開します。ブラウザ版は Edge または Chrome で index.html を開きます。更新前に原稿を複製し、設定・辞書・スニペットを個別に書き出してください。戻す場合は本体・エディタを閉じて保存しておいた旧版を起動し、旧版の設定を復元します。
 
 |対象|互換性|
 |---|---|
-|Windows 版|弾幕風Reforge 1.0.0、protocol・隣接情報・ログ・静的検査 v1|
+|Windows 版（配布保留）|弾幕風Reforge 1.0.0、protocol・隣接情報・ログ・静的検査 v1|
 |ブラウザ版|編集と解析、保存済みログの閲覧。本体起動・停止・静的検査なし|
 |辞書|外部形式 v1。利用する本体と同じビルドの engine-api.json を手動取込し source-commit.txt と照合。組み込み辞書とは別|
 

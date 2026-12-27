@@ -554,8 +554,13 @@ byId('backup').hidden = !window.ph3
 byId('history-options').hidden = !window.ph3
 byId('mode').textContent = window.ph3 ? '' : 'ダウンロード保存'
 
-function snapshot(tab: Tab, clear = false) {
+function cancelDraft(tab: Tab) {
   clearTimeout(tab.timer)
+  tab.timer = undefined
+}
+
+function snapshot(tab: Tab, clear = false) {
+  cancelDraft(tab)
   if (drafts.value !== 'on' && !tab.recorded) return
   try {
     if (clear || !dirty(tab)) {
@@ -572,12 +577,22 @@ function snapshot(tab: Tab, clear = false) {
 }
 
 function schedule(tab: Tab) {
-  clearTimeout(tab.timer)
+  cancelDraft(tab)
   if (drafts.value === 'on') tab.timer = window.setTimeout(() => snapshot(tab), 1500)
 }
 drafts.onchange = () => tabs.forEach(schedule)
 
+function flushDrafts() {
+  if (drafts.value !== 'on') return
+  for (const tab of tabs) if (tab.timer !== undefined) snapshot(tab)
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flushDrafts()
+})
+window.addEventListener('pagehide', flushDrafts)
+
 byId('recover').onclick = () => {
+  flushDrafts()
   listDrafts(draft => {
     recovery.close()
     // A draft has no trusted file association. Encode its text afresh on Save As.

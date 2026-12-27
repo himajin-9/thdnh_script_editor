@@ -80,6 +80,32 @@ const keywords = new Set(('alternative ascent break case descent else function i
   'loop others real return sub task times while yield').split(' '))
 const identifier = (word?: string) => !!word && /^[\p{L}_][\p{L}\p{Nd}_]*$/u.test(word) && !keywords.has(word)
 
+// Keep source offsets intact. Leave a multiline opener for tokenize's normal
+// block-comment handling, including diagnostics for an unfinished comment.
+function headerLine(line:string) {
+  let quote = '', first = 0
+  const pieces:string[] = []
+  for (let i=1;i<line.length;i++) {
+    const ch = line[i]
+    if (quote) {
+      if (ch === '\\') i++
+      else if (ch === quote) quote = ''
+    } else if (ch === '"' || ch === "'") quote = ch
+    else if (line.startsWith('//',i)) {
+      pieces.push(line.slice(first,i))
+      return {code:pieces.join(' '),length:line.length}
+    } else if (line.startsWith('/*',i)) {
+      pieces.push(line.slice(first,i))
+      const end = line.indexOf('*/',i+2)
+      if (end < 0) return {code:pieces.join(' '),length:i}
+      first = end+2
+      i = end+1
+    }
+  }
+  pieces.push(line.slice(first))
+  return {code:pieces.join(' '),length:line.length}
+}
+
 export function tokenize(path: string, text: string) {
   const tokens: Token[] = []
   const notes: Note[] = []
@@ -106,9 +132,11 @@ export function tokenize(path: string, text: string) {
       continue
     }
     if (word[0] === '#') {
+      const {code,length} = headerLine(word)
+      pattern.lastIndex = start+length
       blocked.push([start,pattern.lastIndex])
-      if (/^#\s*include\b/.test(word)) {
-        const include = /^#\s*include\s*"([^"]+)"\s*(?:\/\/.*)?$/.exec(word)?.[1]
+      if (/^#\s*include\b/.test(code)) {
+        const include = /^#\s*include\s*"([^"]+)"\s*$/.exec(code)?.[1]
         if (include) tokens.push({...at, word:'#include', include})
         else notes.push({...at, level:'警告', message:'include の指定を確認してください'})
       }
