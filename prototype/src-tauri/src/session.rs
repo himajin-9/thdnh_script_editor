@@ -179,12 +179,15 @@ impl Plan {
         format!("Local\\dnh-run-{}", self.id)
     }
 
-    fn command(&self, stage: Option<&crate::stage::Stage>) -> Command {
+    fn command(&self, stage: Option<&crate::stage::Stage>, diagnostics: bool) -> Command {
         let mut cmd = Command::new(self.root.join("th_dnh.exe"));
         cmd.current_dir(&self.root)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
+        if diagnostics {
+            cmd.arg("--diagnostics=2");
+        }
         if self.game.is_none() {
             cmd.arg("--check");
         }
@@ -205,36 +208,59 @@ impl Plan {
         cmd
     }
 
+    #[cfg(test)]
     pub fn start(&self, confirm: impl FnOnce(&str) -> bool) -> Result<Active> {
+        self.start_for(None, confirm)
+    }
+    #[cfg(test)]
+    pub fn start_for(
+        &self,
+        selected: Option<&str>,
+        confirm: impl FnOnce(&str) -> bool,
+    ) -> Result<Active> {
+        self.start_with(selected, None, confirm)
+    }
+
+    pub fn start_with(
+        &self,
+        selected: Option<&str>,
+        diagnostic: Option<&str>,
+        confirm: impl FnOnce(&str) -> bool,
+    ) -> Result<Active> {
         self.verify()?;
-        engine::authorized(&self.root, self.game.is_none(), confirm, || {
-            let event = if self.game.is_some() {
-                Some(StopEvent::new(&self.event())?)
-            } else {
-                None
-            };
-            self.verify()?;
-            let stage = self
-                .texts
-                .as_ref()
-                .map(|texts| crate::stage::Stage::build(self, texts))
-                .transpose()?;
-            self.verify()?;
-            let child = self
-                .command(stage.as_ref())
-                .spawn()
-                .map_err(|_| "本体の起動に失敗しました。")?;
-            Ok(Active {
-                stage,
-                id: self.id.clone(),
-                child,
-                event,
-                signalled: false,
-                log: self.log.clone(),
-                cursor: Cursor::default(),
-                failed: false,
-            })
-        })
+        engine::authorize(
+            &self.root,
+            self.game.is_none(),
+            selected,
+            diagnostic,
+            confirm,
+            |syntax| {
+                let event = if self.game.is_some() {
+                    Some(StopEvent::new(&self.event())?)
+                } else {
+                    None
+                };
+                self.verify()?;
+                let mut snapshot = diagnostic.map(|_| crate::linked::Snapshot::default());
+                let stage = crate::stage::Stage::prepare_scoped(self, syntax, snapshot.as_mut())?;
+                self.verify()?;
+                let child = self
+                    .command(stage.as_ref(), diagnostic.is_some())
+                    .spawn()
+                    .map_err(|_| "本体の起動に失敗しました。")?;
+                Ok(Active {
+                    snapshot,
+                    stage,
+                    id: self.id.clone(),
+                    child,
+                    event,
+                    signalled: false,
+                    log: self.log.clone(),
+                    cursor: Cursor::default(),
+                    failed: false,
+                })
+            },
+        )
     }
 }
 
@@ -388,6 +414,7 @@ impl Cursor {
 }
 
 pub struct Active {
+    pub snapshot: Option<crate::linked::Snapshot>,
     pub stage: Option<crate::stage::Stage>,
     pub id: String,
     child: Child,
@@ -609,6 +636,27 @@ exit 1
         };
         assert!(plan.start(|_| false).is_err());
         assert!(!plan.log.exists());
+        // Even a successful v1 query must not pass a generation 4 buffer
+        // to the fake engine below, for either --check or actual runs.
+        plan.texts = Some(vec!["#ScriptVersion[4]".into()]);
+        for game in [
+            None,
+            Some((
+                input(root.join("pilot.txt")),
+                input(root.join("settings.dat")),
+            )),
+        ] {
+            plan.game = game;
+            assert!(plan
+                .start(|_| true)
+                .err()
+                .unwrap()
+                .contains("#ScriptVersion"));
+            assert!(!plan.log.exists());
+            assert!(!root.join("ph3-check-0.txt").exists());
+        }
+        plan.texts = None;
+        plan.game = None;
         let mut check = plan.start(|_| true).unwrap();
         assert!(!check.stop("check"));
         check.child.wait().unwrap();

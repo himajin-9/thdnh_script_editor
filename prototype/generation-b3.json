@@ -1,0 +1,33 @@
+{
+  "commit": "19864f487987e315d7865b9249a15d9b5b5e644a",
+  "sha256": {
+    "3": "12bfc001be42c87e6c3fd0f999527d8dbd170628a0770ec84171a7b5355ba378",
+    "4": "100a56f443a0ac62e996a18c095db7e653dfbf580ab32efc8197ec7721bd559a"
+  },
+  "entries": [
+    {
+      "kind": "function",
+      "table": "qualifiedAttack",
+      "name": "WaitForEffect",
+      "qualifiedName": "Attack::WaitForEffect",
+      "oldName": null,
+      "internal": false,
+      "argc": 2,
+      "parameters": [
+        {
+          "name": "group",
+          "type": "string",
+          "unit": null
+        },
+        {
+          "name": "frames",
+          "type": "real",
+          "unit": "論理フレーム"
+        }
+      ],
+      "returns": "boolean 所有元の Attack::End 内で、一度だけ演出グループの完了を待つよう登録。空名・閉鎖中・整数1〜3600以外・強制終了時は false。通知フレームとポーズを数えず、期限で残る対象を停止。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    }
+  ]
+}

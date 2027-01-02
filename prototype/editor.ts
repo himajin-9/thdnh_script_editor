@@ -3,6 +3,7 @@ import { readMode, conversionHelp } from './encoding'
 import { version as appVersion } from './package.json'
 import { setupEngine, type EngineCandidate } from './engine-panel'
 import { diagnosticFile } from './engine-log'
+import { rangeOn, type Origin } from './diagnostics'
 import { setupAssets } from './asset-preview'
 import { setupExport } from './export-panel'
 import type { Input } from './export-core'
@@ -27,8 +28,11 @@ import { setupTree } from './workspace'
 import { storeDraft, listDrafts } from './drafts'
 import { setupSearch } from './grep'
 import { setupSemantics } from './semantic'
+import { inspectVersion, resolveVersion } from './script-version.cjs'
 import { setupSnippets } from './snippets'
 import { setupComparison } from './comparison'
+import { setupMigration } from './migration-panel'
+import { checkChild } from './migration'
 import { setupNavigation } from './navigation'
 import sample from './sample.txt'
 
@@ -72,10 +76,10 @@ const windowsFiles = TAURI_VERSION ? {
     return {id, stamp, name, bytes:new Uint8Array(data)}
   },
   async diagnostic(id:string,path:string) {
-    const result = await invoke<[string,string,string,number[]] | null>('diagnostic_source',{id,path})
+    const result = await invoke<[string,string,string,number[],string|null] | null>('diagnostic_source',{id,path})
     if (!result) return
-    const [key,stamp,name,data] = result
-    return {id:key,stamp,name,bytes:new Uint8Array(data)}
+    const [key,stamp,name,data,digest] = result
+    return {id:key,stamp,name,bytes:new Uint8Array(data),digest}
   },
   stamp: (id:string) => invoke<string>('document_stamp',{id}),
   reload: (id:string) => invoke<[string,number[]]>('reload_document',{id}),
@@ -123,7 +127,11 @@ monaco.languages.setLanguageConfiguration('ph3', {
 })
 
 const createPane = (id: string) => monaco.editor.create(byId(id), {
+  // In Monaco 0.58, EditContext can retain duplicate preedit text. Let WebView2
+  // use the textarea's native selection for both composition and reconversion.
+  ...(TAURI_VERSION ? { editContext: false } : {}),
   wordBasedSuggestions: "off", quickSuggestionsDelay: 180,
+  suggest: { selectionMode: 'never' },
   model: null, detectIndentation: false, theme: 'vs-dark', automaticLayout: true,
   minimap: { enabled: false }, fontSize: 16, lineHeight: 26,
   padding: { top: 16 }, tabSize: 2, ariaLabel: 'スクリプト'
@@ -167,6 +175,14 @@ setupVector(() => editor.focus())
 const semantics = setupSemantics([left, right], () => editor, tabs, async file => { await openFiles([file]) })
 const value = (tab: Tab) => tab.model.getValue(monaco.editor.EndOfLinePreference.LF)
 const dirty = (tab: Tab) => value(tab) !== tab.saved
+
+if (TAURI_VERSION) {
+  // A wrapping footer changes pane height and Monaco ends the drag. Reserve
+  // space for line, column and line count (up to 7 digits each at 4 MiB).
+  const position = byId('position')
+  position.style.minWidth = 'min(100%, calc(8em + 21ch))'
+  position.style.textAlign = 'right'
+}
 
 function updatePosition() {
   const pos = editor.getPosition()
@@ -232,6 +248,7 @@ function activate(tab: Tab) {
 }
 
 for (const pane of [left, right]) {
+  if (TAURI_VERSION) pane.onDidCompositionStart(() => pane.trigger('ime', 'hideSuggestWidget', {}))
   pane.onDidFocusEditorText(() => { if (pane !== editor) selectPane(pane) })
   pane.onDidChangeCursorPosition(() => { if (pane === editor) updatePosition() })
 }
@@ -274,6 +291,9 @@ function closeTab(tab: Tab) {
 function show(source: Source, name: string, input?: File, restored = false) {
   const saved = source.text.replace(/\r\n?/g, '\n')
   const model = monaco.editor.createModel(saved, 'ph3')
+  // With no line breaks Monaco defaults to the OS ending. Keep offsets in
+  // sync with the LF analysis text. Source still owns the file's line endings.
+  model.setEOL(monaco.editor.EndOfLineSequence.LF)
   model.updateOptions({ tabSize: indent() })
   const item = document.createElement('div')
   const label = document.createElement('button')
@@ -621,6 +641,8 @@ function replaceSource(tab: Tab, source: Source) {
   tab.source = source
   tab.saved = source.text.replace(/\r\n?/g, '\n')
   tab.model.setValue(tab.saved)
+  // setValue infers the line ending again, even on a previously LF model.
+  tab.model.setEOL(monaco.editor.EndOfLineSequence.LF)
   for (const pane of [left, right]) {
     if (pane.getModel() === tab.model) pane.updateOptions({readOnly:source.newline === '混在'})
   }
@@ -955,6 +977,48 @@ function exportSession() {
     ids:tabs.flatMap(t=>t.id ? [t.id] : []),dictionary:catalog.doc.revision}
 }
 setupExport(exportSession, () => editor.focus(), disk?.exportAnalysis)
+setupMigration(()=>{
+  // Reuse the exporter's read-only snapshot and conflict checks. The copy
+  // gets neither the original's file identity nor any overwrite capability.
+  const session=exportSession()
+  const tab=current!
+  const text=value(tab)
+  const {index,analyze,inherit,current:isCurrent}=semantics.migration()
+  return {
+    index,analyze,text,source:tab.source,name:tab.name,
+    async verify(generation) {
+      try {
+        for (const path of index.profiles.keys()) {
+          const input=await session.read(path===index.root ? session.root : path)
+          if (!input) return false
+          if (generation===4 && path!==index.root) {
+            try { await checkChild(input,session.encoding) }
+            catch (e) { throw Error(path+'　'+(e instanceof Error ? e.message : '参照先を確認できません。')) }
+          }
+        }
+        return await session.verify(true) && isCurrent()
+      } catch (e) {
+        if (e instanceof DOMException) return false
+        throw e
+      }
+    },
+    open(copy:Source,initial:string) {
+      const name=tab.name.replace(/(\.[^.]+)?$/,' (移行コピー)$1')
+      const result=copy.text.replace(/\r\n?/g,'\n')
+      const next=show({...copy,detached:true,text:initial,bytes:new Uint8Array()},name,undefined,true)
+      inherit(next.model)
+      if (result!==initial) {
+        const model=next.model
+        model.pushEditOperations(null,[{range:model.getFullModelRange(),text:result}],()=>null)
+        model.pushStackElement()
+      }
+      schedule(next)
+      status.textContent=index.edges.length
+        ? '未保存のコピーです。同じフォルダーに別名で保存し、「フォルダを開く」で読み直すと include 先も解析できます。'
+        : '未保存のコピーです。別名で保存し、対応本体を照会して静的検査してください。'
+    }
+  }
+})
 setupComparison(tabs, () => busy ? undefined : current, () => editor, dirty)
 show(readSource(new TextEncoder().encode(sample), 'UTF-8'), 'sample.txt')
 requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -966,8 +1030,55 @@ const stageRun = byId('engine-stage') as HTMLInputElement
 byId('engine-stage-label').hidden = !TAURI_VERSION
 let stagedRun:string|undefined
 let stagedVersions = new Map<string,number>()
-const detectEngine = setupEngine(async ({path,line,column},run) => {
+async function jumpOrigin(origin:Origin,run?:string) {
+  const unavailable = '今回の診断と一致する原稿を確認できません。変更や文字コードを確認してください。'
+  if (!windowsFiles || !run || run!==stagedRun) return unavailable
+  const {sourceId,line} = origin
+  let target:File
+  let text:string
+  let range:ReturnType<typeof rangeOn>
+  busy = true
+  try {
+    // Never search the selected folder or open a path supplied by a log.
+    const result = await windowsFiles.diagnostic(run,sourceId)
+    if (!result?.digest) return unavailable
+    const tab = tabs.find(t=>t.id===result.id)
+    const version = tab && stagedVersions.get(tab.key)
+    if (tab && (tab.external || tab.stamp!==result.stamp ||
+      (version===undefined ? dirty(tab) : version!==tab.model.getVersionId()))) return unavailable
+    const modelVersion = tab?.model.getVersionId()
+    const mode = readMode()
+    text = tab ? value(tab) : readSource(result.bytes,mode).text.replace(/\r\n?/g,'\n')
+    if (/[\ud800-\udfff]/u.test(text)) return unavailable
+    const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
+    const hash = Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+    if (hash!==result.digest || await windowsFiles.stamp(result.id)!==result.stamp) return unavailable
+    if (run!==stagedRun || (!tab && mode!==readMode()) ||
+        (tab && (tab.external || tab.model.getVersionId()!==modelVersion))) return unavailable
+    let offset=0
+    for (let n=1;n<line;n++) {
+      offset=text.indexOf('\n',offset)+1
+      if (!offset) return '診断行が原稿の範囲外です。'
+    }
+    const next=text.indexOf('\n',offset)
+    const sourceLine=text.slice(offset,next<0 ? text.length : next)
+    range = rangeOn(sourceLine,origin)
+    if (origin.start && !range) return '原稿の列と診断の位置が一致しません。'
+    target = new File([new Uint8Array(result.bytes)],result.name)
+    identities.set(target,{id:result.id,stamp:result.stamp})
+  } catch { return unavailable }
+  finally { busy = false }
+  await openFiles([target])
+  if (run!==stagedRun || !current || current!==findTab(target) || current.external || value(current)!==text)
+    return unavailable
+  const {from,to} = range ?? {from:1,to:1}
+  editor.setSelection({selectionStartLineNumber:line,selectionStartColumn:to,positionLineNumber:line,positionColumn:from})
+  editor.revealPositionInCenter({lineNumber:line,column:from})
+}
+const detectEngine = setupEngine(async (diagnosticPosition,run) => {
   if (busy) return '処理の終了を待ってください。'
+  if ('sourceId' in diagnosticPosition) return jumpOrigin(diagnosticPosition,run)
+  const {path,line,column} = diagnosticPosition
   const nativeBase = folder.length ? nativeRoot ?? window.ph3?.pickerRoot?.(folder[0]) : undefined
   let target = diagnosticFile(folder,nativeBase,path)
   const diagnostic = windowsFiles?.diagnostic ?? window.ph3?.linked?.diagnostic
@@ -997,9 +1108,14 @@ const detectEngine = setupEngine(async ({path,line,column},run) => {
   const position = {lineNumber:line,column:column ?? 1}
   editor.setPosition(position)
   editor.revealPositionInCenter(position)
-},()=>editor.focus(),async (linked,check,folderId)=>{
+},()=>editor.focus(),async (linked,check,folderId,verified)=>{
   const tab = current
   if (!tab || busy) return '原稿を開いて処理の終了を待ってください。'
+  // Check the current buffer before offering to save it. The native host
+  // checks the actual source, dependencies and player again before launch.
+  const profile = resolveVersion(inspectVersion(value(tab)))
+  if (profile.effective === 4 && !verified) return '本体の世代 4 対応を確認できないため、静的検査・実行はできません。対応本体と辞書を選び「起動して照会」を行ってください。原稿は変更していません。'
+  if (profile.effective === null) return '#ScriptVersion を確認してください。「識別子」から該当行へ移動できます。'
   const temporary = TAURI_VERSION && stageRun.checked
   if (tabs.some(t=>t.external || (!temporary && t!==tab && dirty(t)))) return '他の未保存原稿や外部変更を確認してください。'
   if (TAURI_VERSION && !temporary && tab.id && dirty(tab)) return '未保存の変更があります。一時変換をオンにするか、先に保存してください。'
@@ -1022,7 +1138,7 @@ const detectEngine = setupEngine(async ({path,line,column},run) => {
   remember: (id,player,remove) => invoke('remember_engine',{id,player,remove}),
   discover: id => invoke('discover_inputs',{id}),
   chooseInput: player => invoke('choose_input',{player}),
-  start: async (id,drafts,check,game) => {
+  start: async (id,drafts,check,game,generationHash,diagnosticHash) => {
     const versions = new Map<string,number>()
     const texts = stageRun.checked ? drafts.map(([key])=>{
       const t = tabs.find(tab=>tab.id===key)
@@ -1030,7 +1146,8 @@ const detectEngine = setupEngine(async ({path,line,column},run) => {
       versions.set(t.key,t.model.getVersionId())
       return t.model.getValue()
     }) : null
-    const result = await invoke<[string,string,[string,string][]]>('start_run',{id,drafts,check,game,texts})
+    const result = await invoke<[string,string,[string,string][]]>('start_run',{id,drafts,check,game,texts,
+      ...(generationHash ? {generationHash} : {}),...(diagnosticHash ? {diagnosticHash} : {})})
     stagedRun = result[0]
     stagedVersions = versions
     return result
@@ -1041,7 +1158,8 @@ const detectEngine = setupEngine(async ({path,line,column},run) => {
     return {bytes:data.length ? new Uint8Array(data) : undefined,failed,hasLog,finished,code,launchError:false,helperError:false}
   },
   choose: () => invoke<EngineCandidate | null>('choose_engine',{}),
-  inspect: (id,probe) => invoke<string>('inspect_engine',{id,probe})
+  inspect: (id,probe,diagnostics) => invoke<string|[string,string|null,string|null]>('inspect_engine',
+    {id,probe,...(diagnostics ? {diagnostics} : {})})
 } : undefined)
 
 

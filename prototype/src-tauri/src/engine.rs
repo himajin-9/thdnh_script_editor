@@ -62,6 +62,9 @@ const FLAGS: [&str; 6] = [
 ];
 type Result<T> = std::result::Result<T, String>;
 
+#[path = "generations.rs"]
+mod generations;
+
 #[derive(PartialEq, Debug)]
 struct Identity {
     build: String,
@@ -115,8 +118,8 @@ fn locked(path: &Path) -> Result<File> {
 
 struct Matched {
     identity: Identity,
-    _exe: File,
-    _info: File,
+    exe: File,
+    info: File,
 }
 pub fn local_drive(_root: &Path) -> bool {
     #[cfg(windows)]
@@ -171,8 +174,8 @@ fn verify(root: &Path) -> Result<Matched> {
     }
     Ok(Matched {
         identity,
-        _exe: file,
-        _info: info,
+        exe: file,
+        info,
     })
 }
 
@@ -237,16 +240,24 @@ impl Capabilities {
     }
 }
 
-// Drain both pipes concurrently. The same deadline covers exit and pipe closure.
+#[cfg(all(test, unix))]
 fn query(root: &Path, build: &str, timeout: Duration) -> Result<Capabilities> {
+    parse(&exchange(root, None, timeout)?, build)
+}
+
+// Drain both pipes concurrently. The same deadline covers exit and pipe closure.
+fn exchange(root: &Path, option: Option<&'static str>, timeout: Duration) -> Result<Vec<u8>> {
     let mut cmd = Command::new(root.join("th_dnh.exe"));
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
+    cmd.arg("--editor-capabilities");
+    if let Some(flag) = option {
+        cmd.arg(flag);
+    }
     let mut child = cmd
-        .arg("--editor-capabilities")
         .current_dir(root)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -296,7 +307,7 @@ fn query(root: &Path, build: &str, timeout: Duration) -> Result<Capabilities> {
                         status.code().unwrap_or(-1)
                     ));
                 }
-                return parse(&output, build);
+                return Ok(output);
             }
             if Instant::now() >= deadline {
                 return Err(TIMEOUT.into());
@@ -311,24 +322,69 @@ fn query(root: &Path, build: &str, timeout: Duration) -> Result<Capabilities> {
     result
 }
 
+#[cfg(test)]
 pub fn inspect(root: &Path, probe: bool, confirm: impl FnOnce(&str) -> bool) -> Result<String> {
+    report(root, probe, confirm).map(|(message, _)| message)
+}
+
+// Never derive an execution decision from display text, product version or
+// the v1 response alone. The optional digest is a selection, not permission.
+#[cfg(test)]
+pub fn report(
+    root: &Path,
+    probe: bool,
+    confirm: impl FnOnce(&str) -> bool,
+) -> Result<(String, Option<String>)> {
+    report_for(root, probe, false, confirm).map(|(message, hash, _)| (message, hash))
+}
+
+pub fn report_for(
+    root: &Path,
+    probe: bool,
+    diagnostics: bool,
+    confirm: impl FnOnce(&str) -> bool,
+) -> Result<(String, Option<String>, Option<String>)> {
     let first = verify(root)?.identity;
     if !probe {
-        return Ok(format!(
-            "SHA-256 一致　protocol 1　ビルド {}（配布元・実行可否は未確認）",
-            first.build
+        return Ok((
+            format!(
+                "SHA-256 一致　protocol 1　ビルド {}（配布元・実行可否は未確認）",
+                first.build
+            ),
+            None,
+            None,
         ));
     }
     if !confirm(&first.hash) {
-        return Ok("照会を取り消しました。本体は起動していません。".into());
+        return Ok((
+            "照会を取り消しました。本体は起動していません。".into(),
+            None,
+            None,
+        ));
     }
     let changed = "確認後に本体または対応情報が変わりました。再選択してください。";
     let last = verify(root).map_err(|_| changed)?;
     if last.identity != first {
         return Err(changed.into());
     }
-    let response = query(root, &first.build, Duration::from_secs(5))?;
-    Ok(response.describe())
+    let raw = exchange(root, None, Duration::from_secs(5))?;
+    let mut response = parse(&raw, &first.build)?.describe();
+    let mut record = |result: Result<String>| {
+        let valid = result.is_ok();
+        response.push('\n');
+        response.push_str(&result.unwrap_or_else(|reason| reason));
+        valid.then(|| first.hash.clone())
+    };
+    let generation = record(generations::verify(root, &last, &raw).map(|proof| proof.summary()));
+    let diagnostic = if diagnostics {
+        record(
+            generations::diagnostics(root, &last, &raw)
+                .map(|_| "診断 2 一致　検査・実行で元位置と呼出元を使用します。".into()),
+        )
+    } else {
+        None
+    };
+    Ok((response, generation, diagnostic))
 }
 
 #[cfg(test)]
@@ -527,14 +583,106 @@ pub(crate) mod tests {
     }
 }
 
-// Keep the final verified image and manifest open until the child is spawned.
+#[cfg(all(test, unix))]
 pub fn authorized<T>(
     root: &Path,
     check: bool,
     confirm: impl FnOnce(&str) -> bool,
     launch: impl FnOnce() -> Result<T>,
 ) -> Result<T> {
+    authorize_session(root, check, None, confirm, launch)
+}
+
+// Derived only from the locked executable and its verified responses.
+// There is no WebView flag for individual grammar extensions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Syntax {
+    Legacy,
+    Generations,
+    DoWhile,
+    DoWhileAndContinue,
+    IndexedCompound,
+    Constants,
+    Random,
+    Velocity,
+    Transform,
+    Attack,
+    TaskGroups,
+    EffectWait,
+}
+
+impl Syntax {
+    pub(super) fn do_while(self) -> bool {
+        self == Self::DoWhile || self.loop_continue()
+    }
+
+    pub(super) fn loop_continue(self) -> bool {
+        self == Self::DoWhileAndContinue || self.indexed_compound()
+    }
+
+    pub(super) fn indexed_compound(self) -> bool {
+        self == Self::IndexedCompound || self.constants()
+    }
+
+    pub(super) fn constants(self) -> bool {
+        self == Self::Constants || self.random()
+    }
+
+    pub(super) fn random(self) -> bool {
+        self == Self::Random || self.velocity()
+    }
+
+    pub(super) fn velocity(self) -> bool {
+        self == Self::Velocity || self.transform()
+    }
+
+    pub(super) fn transform(self) -> bool {
+        self == Self::Transform || self.attack()
+    }
+
+    pub(super) fn attack(self) -> bool {
+        self == Self::Attack || self.task_groups()
+    }
+
+    pub(super) fn task_groups(self) -> bool {
+        self == Self::TaskGroups || self.effect_wait()
+    }
+
+    pub(super) fn effect_wait(self) -> bool {
+        self == Self::EffectWait
+    }
+}
+
+#[cfg(all(test, unix))]
+pub(super) fn authorize_session<T>(
+    root: &Path,
+    check: bool,
+    selected: Option<&str>,
+    confirm: impl FnOnce(&str) -> bool,
+    launch: impl FnOnce() -> Result<T>,
+) -> Result<T> {
+    authorize(root, check, selected, None, confirm, |_| launch())
+}
+
+// Independent opt-ins. Hold the verified image, manifests and dictionaries until spawn.
+pub(super) fn authorize<T>(
+    root: &Path,
+    check: bool,
+    selected: Option<&str>,
+    diagnostic: Option<&str>,
+    confirm: impl FnOnce(&str) -> bool,
+    launch: impl FnOnce(Syntax) -> Result<T>,
+) -> Result<T> {
     let first = verify(root)?.identity;
+    if [selected, diagnostic]
+        .into_iter()
+        .flatten()
+        .any(|hash| hash != first.hash)
+    {
+        return Err(
+            "照会時から本体が変わりました。もう一度「起動して照会」を行ってください。".into(),
+        );
+    }
     if !confirm(&first.hash) {
         return Err("操作を取り消しました。".into());
     }
@@ -543,16 +691,27 @@ pub fn authorized<T>(
     if matched.identity != first {
         return Err(changed.into());
     }
-    let caps = query(root, &first.build, Duration::from_secs(5))?;
+    let raw = exchange(root, None, Duration::from_secs(5))?;
+    let caps = parse(&raw, &first.build)?;
     if check && !caps.check {
         return Err("この本体は静的検査 v1 に対応していません。".into());
     }
     if !check && !caps.run {
         return Err("この本体は原稿実行に対応していません。".into());
     }
+    let proof = selected
+        .map(|_| generations::verify(root, &matched, &raw))
+        .transpose()?;
+    let _diagnostic = diagnostic
+        .map(|_| generations::diagnostics(root, &matched, &raw))
+        .transpose()?;
     let last = verify(root)?;
     if last.identity != first {
         return Err(changed.into());
     }
-    launch()
+    launch(
+        proof
+            .as_ref()
+            .map_or(Syntax::Legacy, generations::Verified::syntax),
+    )
 }

@@ -17,7 +17,7 @@ const key = 'ph3.dictionaries.v2'
 function build(doc:Dictionary) {
   const {groups,names} = dictionarySymbols(doc)
   const entries = new Map([...groups].flatMap(([name,rows])=>rows.length===1 ? [[name,rows[0]] as const] : []))
-  return {doc,entries,groups,names}
+  return {doc,entries,groups,names:{...names,standard:doc===standard}}
 }
 export let catalog = build(standard)
 

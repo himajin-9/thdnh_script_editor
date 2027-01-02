@@ -1,0 +1,38 @@
+{
+  "commit": "1ec8246896e9b442be61dbc2793c7f9cfd077451",
+  "sha256": {
+    "3": "bef59ce880d12022948a59c8093cd8db96b5d35c1d5993c9359351b2e02ec567",
+    "4": "3bd7a2e11bebce9947bdda60c9c230274866e66ddb040f23f79b0691f78d572b"
+  },
+  "entries": [
+    {
+      "kind": "function",
+      "table": "qualifiedStage",
+      "name": "SetVelocity",
+      "qualifiedName": "Move::SetVelocity",
+      "oldName": null,
+      "internal": false,
+      "argc": 3,
+      "parameters": [
+        {
+          "name": "id",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "speed",
+          "type": "real",
+          "unit": "px/フレーム"
+        },
+        {
+          "name": "angle",
+          "type": "real",
+          "unit": "度"
+        }
+      ],
+      "returns": "返却なし",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    }
+  ]
+}

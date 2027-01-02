@@ -1,0 +1,119 @@
+{
+  "commit": "3ee08e2abcc7dd24d438123e9e54d645e1825e3b",
+  "sha256": {
+    "3": "019e90072d5558c58c9b7ed4f975e32786d8669d2d4d4c1264831765cb06f33d",
+    "4": "66b690a52b6054a9deb30d25160f4f73dd4f670bb63229b96c8afa0286cce4b8"
+  },
+  "entries": [
+    {
+      "kind": "function",
+      "table": "qualifiedControl",
+      "name": "GetPlayMode",
+      "qualifiedName": "System::GetPlayMode",
+      "oldName": null,
+      "internal": false,
+      "argc": 0,
+      "parameters": [],
+      "returns": "string 通し run、練習 practice-single / practice-multi、other、unknown、独自の custom/ 名。再生中かどうかとは独立。同じパッケージ内の遷移・リトライで保持。セッション終了時に破棄し、通常リトライを含む新規開始時に初期化。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedControl",
+      "name": "SetPlayMode",
+      "qualifiedName": "System::SetPlayMode",
+      "oldName": null,
+      "internal": false,
+      "argc": 1,
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "unit": null
+        }
+      ],
+      "returns": "boolean 制御元の初期化中、初回攻撃開始前に標準名または custom/ 以下の空でない名前を指定。不正・権限外・確定後は false で不変。同じパッケージ内のリトライでは再指定不可。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedAttack",
+      "name": "EnableEndEvent",
+      "qualifiedName": "Attack::EnableEndEvent",
+      "oldName": null,
+      "internal": false,
+      "argc": 0,
+      "parameters": [],
+      "returns": "返却なし。所有元で一度だけの同期通知 Attack::End を事前登録。重複登録可。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedAttack",
+      "name": "GetEndReason",
+      "qualifiedName": "Attack::GetEndReason",
+      "oldName": null,
+      "internal": false,
+      "argc": 0,
+      "parameters": [],
+      "returns": "string 所有元で defeat / timeout / abort。未確定・対象外は unknown。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedAttack",
+      "name": "GetEndDestination",
+      "qualifiedName": "Attack::GetEndDestination",
+      "oldName": null,
+      "internal": false,
+      "argc": 0,
+      "parameters": [],
+      "returns": "string 実際の予定から next-attack / next-stage / result / exit。未確定・対象外は unknown。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedAttack",
+      "name": "IsLastAttack",
+      "qualifiedName": "Attack::IsLastAttack",
+      "oldName": null,
+      "internal": false,
+      "argc": 0,
+      "parameters": [],
+      "returns": "real 定義された攻撃列の末尾なら 1、それ以外は 0、未確定・対象外は -1。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedAttack",
+      "name": "HasNextAttack",
+      "qualifiedName": "Attack::HasNextAttack",
+      "oldName": null,
+      "internal": false,
+      "argc": 0,
+      "parameters": [],
+      "returns": "real 今回の遷移に次の攻撃があれば 1、なければ 0、未確定・対象外は -1。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "constant",
+      "table": "qualifiedAttackConstant",
+      "name": "End",
+      "qualifiedName": "Attack::End",
+      "oldName": null,
+      "internal": false,
+      "argc": null,
+      "parameters": null,
+      "returns": null,
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    }
+  ]
+}

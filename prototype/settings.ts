@@ -141,7 +141,7 @@ export function setupSettings(editors: Editor[], models: () => monaco.editor.ITe
     })
     monaco.editor.setTheme('ph3-custom')
     const ids = lexical.filter(id => tokens[id].background)
-    const semantic = Object.keys(categories).filter(id => !lexical.some(key => key === id))
+    const semantic = Object.keys(categories).filter(id => id==='keyword' || !lexical.some(key => key === id))
     style.textContent = semantic.map(id => {
       const rule = tokens[id]
       return '.monaco-editor .ph3-sem-' + id + '{color:' + rule.foreground + ' !important;' +

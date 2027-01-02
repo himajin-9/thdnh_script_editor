@@ -1,4 +1,5 @@
 import { tokenize, includePath } from './language.ts'
+import { resolveVersion, type Generation, type Profile } from './script-version.cjs'
 import { type ReadMode, readSource, type Format, type Source } from './document.ts'
 
 export type ExportMode = 'expand' | 'files'
@@ -21,6 +22,7 @@ async function sha(bytes:Uint8Array) {
 }
 
 type FileInfo = {
+  profile:Profile
   id:string, path:string, format:Format, newline:Source['newline'], dirty:boolean,
   modelVersion:number|null, bytes:number, rawSHA256:string|null, textSHA256:string
 }
@@ -44,7 +46,7 @@ async function snapshot(input:Input, id:string, path:string, encoding:ExportSett
   if (/[\0\uD800-\uDFFF]/u.test(text)) throw Error('NUL または不正な文字')
   const bytes = encoder.encode(text)
   if (bytes.length > limits.file || (raw && raw.length > limits.file)) throw Error('個別容量上限 4 MiB')
-  const info:FileInfo = {
+  const info = {
     id,path,format:source.format,newline:source.newline,
     dirty:'dirty' in input && input.dirty, modelVersion:'version' in input ? input.version : null,
     bytes:bytes.length, rawSHA256:raw ? await sha(raw) : null, textSHA256:await sha(bytes)
@@ -82,28 +84,36 @@ export async function buildExport(settings:ExportSettings, read:(path:string)=>P
     ranges.push({id,first,last,outputFirst,outputLast:body.length})
   }
   const marker = (kind:string, info:FileInfo) => body.push('@@' + kind + ' ' + info.id + ' ' + json(info.path))
-  async function visit(path:string) {
+  async function visit(path:string, parent?:Generation|null) {
     if (parts.size + failed.size >= limits.count || stack.size >= limits.depth) throw Error('ファイル数または深さの上限')
     if (path.split('/').some(piece => !piece || piece === '.' || piece === '..' || /[\\:\x00-\x1f]/.test(piece)))
       throw Error('相対パスを確認してください')
     let input:Input
     try { input = await read(path) } catch { throw Error('読込不可。原稿やフォルダを再選択してください') }
     const id = 'F' + (parts.size+1)
-    const {info,text,ambiguous} = await snapshot(input,id,path,encoding)
-    if (total + info.bytes > limits.total) throw Error('総容量上限 16 MiB')
+    const {info:source,text,ambiguous} = await snapshot(input,id,path,encoding)
+    if (total + source.bytes > limits.total) throw Error('総容量上限 16 MiB')
     const count = 1 + (text.match(/\n/g)?.length ?? 0)
     if (lines + count > limits.lines) throw Error('総行数上限 30万行')
     if (text.length > 250000) throw Error('字句解析上限 25万文字')
     const parsed = tokenize(path,text)
+    const {issues,...profile} = resolveVersion(parsed.version,parent)
+    const info = {...source,profile}
     const includes = parsed.tokens.filter(t => t.include)
-    if (directives + includes.length + parsed.notes.length > limits.directives) throw Error('指示数上限 4096件')
-    directives += includes.length + parsed.notes.length
+    const added = includes.length + parsed.notes.length + issues.length
+    if (directives + added > limits.directives) throw Error('指示数上限 4096件')
+    directives += added
     lines += count
     total += info.bytes
     const part = {info,lines:text.split('\n')}
     parts.set(path,part)
     stack.add(path)
     if (ambiguous) warnings.push(id + ' は複数の文字コードで読めます。採用 ' + info.format)
+    for (const issue of issues) {
+      const reason = issue.code+' '+issue.message
+      if (issue.level==='警告') warnings.push(id+':'+issue.line+' '+reason)
+      else unresolved.push({from:id,line:issue.line,target:null,reason})
+    }
     for (const note of parsed.notes) unresolved.push({from:id,line:note.line,target:null,reason:note.message})
     let next = 1
     if (mode === 'expand') marker('BEGIN',info)
@@ -126,7 +136,7 @@ export async function buildExport(settings:ExportSettings, read:(path:string)=>P
         omitted.push({...item,target,reason})
       } else if (failed.has(target)) reason = failed.get(target)!
       else {
-        try { await visit(target) }
+        try { await visit(target,profile.effective) }
         catch (error) {
           reason = error instanceof Error ? error.message : '読み込み失敗'
           if (stack.size < limits.depth && failed.size < limits.count) failed.set(target,reason)
@@ -154,7 +164,7 @@ export async function buildExport(settings:ExportSettings, read:(path:string)=>P
   const header = [
     'PH3-AI/1 解析専用・実行不可 ' + (unresolved.length ? '不完全 / INCOMPLETE' : '完全 / COMPLETE'),
     'root=' + json(root) + ' mode=' + mode + ' engine=unknown dictionary=' +
-      (/^[0-9a-f]{40}$/i.test(settings.dictionary) ? settings.dictionary : 'unknown'),
+      (files.every(f=>f.profile.effective===3) && /^[0-9a-f]{40}$/i.test(settings.dictionary) ? settings.dictionary : 'unknown'),
     'UTF-8 BOMなし / LF / F番号:元行| 本文 / @@ は境界。展開時の include 行は参照用。',
     'files=' + json(files.map(f=>[f.id,f.path])),
     'omitted=' + json(omitted), 'unresolved=' + json(unresolved), 'warnings=' + json(warnings)

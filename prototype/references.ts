@@ -1,4 +1,5 @@
 import type { SymbolEntry } from './language'
+import { matchesEntry } from './qualified'
 import { categories } from './preferences'
 
 const labels = { declaration: '宣言', call: '呼び出し', reference: '参照' }
@@ -58,7 +59,7 @@ export function setupReferences() {
         void files.get(entry.path)!.then(text => {
           if (version !== generation) return
           const at = entry.start
-          if (text === undefined || !text.startsWith(entry.name, at)) {
+          if (text === undefined || !matchesEntry(text,entry)) {
             preview.textContent = '位置を確認できません。原稿を再読込してください。'
             return
           }
@@ -66,9 +67,10 @@ export function setupReferences() {
           const lineStart = text.lastIndexOf('\n', at - 1) + 1
           location.textContent += ' ' + (at - lineStart + 1) + ' 列'
           const before = text.slice(Math.max(lineStart, at - 40), at)
-          const after = text.slice(at + entry.name.length, at + entry.name.length + 80).split('\n')[0]
+          const end = entry.parts?.at(-1)?.[1] ?? at+entry.name.length
+          const after = text.slice(end,end+80).split('\n')[0]
           const mark = document.createElement('mark')
-          mark.textContent = entry.name
+          mark.textContent = entry.parts?.length===1 ? text.slice(at,end) : entry.name
           preview.replaceChildren(before.trimStart(), mark, after)
         })
       }

@@ -47,7 +47,83 @@ pub(crate) fn local(path: &Path) -> bool {
     engine::local_drive(path)
 }
 
+// Only the exact spellings resolved during this launch are candidates. An ID
+// in a log never grants access to other files, the directory tree or a new run.
+#[derive(Default)]
+pub struct Snapshot(Vec<Original>);
+struct Original {
+    source_id: String,
+    path: PathBuf,
+    stamp: String,
+    bytes_hash: String,
+    text_hash: String,
+}
+
+fn digest(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+fn source_id(path: &str) -> String {
+    let bytes: Vec<_> = path
+        .replace('\\', "/")
+        .encode_utf16()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    digest(&bytes)
+}
+
+impl Snapshot {
+    pub fn capture(
+        &mut self,
+        actual: &Path,
+        original: &Path,
+        stamp: String,
+        raw: &[u8],
+        text: &str,
+    ) {
+        let Some(actual) = actual.to_str() else {
+            return;
+        };
+        self.0.push(Original {
+            source_id: source_id(actual),
+            path: original.to_owned(),
+            stamp,
+            bytes_hash: digest(raw),
+            // Compare the logical editor text before any include name rewrite.
+            // Newline normalization is for this digest only, never for storage.
+            text_hash: digest(text.replace("\r\n", "\n").replace('\r', "\n").as_bytes()),
+        });
+    }
+    fn read(&self, name: &str) -> Option<DiagnosticSource> {
+        let mut choices = self.0.iter().filter(|s| s.source_id == name);
+        let source = choices.next()?;
+        if choices.next().is_some()
+            || !local(&source.path)
+            || !crate::session::script(&source.path)
+            || storage::folder_info(&source.path).ok()?.0 != source.stamp
+        {
+            return None;
+        }
+        let (stamp, bytes) = storage::read(&source.path).ok()?;
+        (stamp == source.stamp && digest(&bytes) == source.bytes_hash).then(|| {
+            (
+                source.path.clone(),
+                stamp,
+                bytes,
+                Some(source.text_hash.clone()),
+            )
+        })
+    }
+}
+
+type DiagnosticSource = (PathBuf, String, Vec<u8>, Option<String>);
+
 pub struct Diagnostics {
+    pub snapshot: Option<Snapshot>,
+    exit: Option<i32>,
     pub aliases: Vec<(PathBuf, PathBuf)>,
     id: String,
     root: PathBuf,
@@ -61,6 +137,8 @@ impl Diagnostics {
             root,
             script,
             aliases: vec![],
+            snapshot: None,
+            exit: None,
             bytes: Vec::new(),
         }
     }
@@ -68,9 +146,59 @@ impl Diagnostics {
         // Only the bounded, prefix-checked bytes returned by Cursor are accepted.
         self.bytes.extend_from_slice(delta);
     }
-    pub fn read(&self, id: &str, name: &str) -> Option<(PathBuf, String, Vec<u8>)> {
+    pub fn finish(&mut self, code: Option<i32>) {
+        self.exit = code;
+    }
+    fn observed(&self, name: &str) -> Option<bool> {
+        use serde_json::{json, Value};
+        let mut rows = self
+            .bytes
+            .strip_suffix(b"\n")?
+            .split(|b| *b == b'\n')
+            .map(|line| serde_json::from_slice::<Value>(line).ok());
+        if rows.next()??
+            != json!({"event":"start","logVersion":2,"columnUnit":"unicodeScalar","indexBase":1})
+            || rows.next_back()?? != json!({"event":"exit","exitCode":self.exit?})
+        {
+            return None;
+        }
+        let matches =
+            |item: &Value| item["sourceId"] == name && item["line"].as_u64().is_some_and(|n| n > 0);
+        let mut found = false;
+        for row in rows {
+            let v = row?;
+            if v == json!({"event":"ready"}) {
+                continue;
+            }
+            if v["event"] != "diagnostic" {
+                return None;
+            }
+            // An encoding failure may have a verified prefix or a line,
+            // but the engine did not accept an entire source text. Even a
+            // second record mentioning this ID must not authorize a jump.
+            if v["sourceId"] == name
+                && v["code"]
+                    .as_str()
+                    .is_some_and(|code| code.starts_with("encoding."))
+            {
+                return None;
+            }
+            found |= matches(&v)
+                || v["callers"]
+                    .as_array()
+                    .is_some_and(|a| a.len() <= 8 && a.iter().any(matches));
+        }
+        Some(found)
+    }
+    pub fn read(&self, id: &str, name: &str) -> Option<DiagnosticSource> {
         if self.id != id || name.len() > 1024 {
             return None;
+        }
+        if let Some(snapshot) = &self.snapshot {
+            if name.len() != 64 || !self.observed(name)? {
+                return None;
+            }
+            return snapshot.read(name);
         }
         let path = Path::new(name);
         let alias = self.aliases.iter().find(|(_, original)| original == path);
@@ -98,7 +226,7 @@ impl Diagnostics {
         }
         let (stamp, _) = storage::folder_info(path).ok()?;
         let (version, bytes) = storage::read(path).ok()?;
-        (stamp == version).then(|| (path.to_owned(), stamp, bytes))
+        (stamp == version).then(|| (path.to_owned(), stamp, bytes, None))
     }
 }
 
@@ -230,6 +358,122 @@ impl Candidates {
 mod tests {
     use super::*;
     use crate::engine::tests::fixture;
+    #[test]
+    fn exact_source_in_last_verified_snapshot_only() {
+        assert_eq!(
+            source_id(r"C:\fixture\child.txt"),
+            "0121ae8942f1d13182d7bd796ec47ee633f5c64a004dea0ab263701b88486f41"
+        );
+        assert_ne!(source_id("c:/A.txt"), source_id("C:/A.txt"));
+        assert_ne!(source_id("C:/a\u{301}"), source_id("C:/á"));
+        let dir = fixture("snapshot", "dummy");
+        let child = dir.0.join("子.txt");
+        let copy = dir.0.join("ph3-1.txt");
+        fs::write(&child, b"disk").unwrap();
+        let stamp = storage::stamp(&child).unwrap();
+        let capture = |s: &mut Snapshot| {
+            s.capture(&copy, &child, stamp.clone(), b"disk", "unsaved\r\nline\r")
+        };
+        let mut snapshot = Snapshot::default();
+        capture(&mut snapshot);
+        let token = source_id(copy.to_str().unwrap());
+        let original = source_id(child.to_str().unwrap());
+        let mut log = Diagnostics::new("run".into(), dir.0.clone(), child.clone());
+        log.snapshot = Some(snapshot);
+        let logged = serde_json::json!({"event":"diagnostic","sourceId":token,"line":2});
+        log.update(format!("{{\"event\":\"start\",\"logVersion\":2,\"columnUnit\":\"unicodeScalar\",\"indexBase\":1}}\n{logged}\n{{\"event\":\"exit\",\"exitCode\":4}}\n").as_bytes());
+        assert!(log.read("run", &token).is_none());
+        log.finish(Some(5));
+        assert!(log.read("run", &token).is_none());
+        log.finish(Some(4));
+        assert!(log.read("old", &token).is_none());
+        assert!(log.read("run", &original).is_none());
+        assert!(log.read("run", child.to_str().unwrap()).is_none());
+        let (path, _, bytes, hash) = log.read("run", &token).unwrap();
+        assert_eq!(path, child);
+        assert_eq!(bytes, b"disk");
+        assert_eq!(hash, Some(digest(b"unsaved\nline\n")));
+        let mut ambiguous = Snapshot::default();
+        capture(&mut ambiguous);
+        capture(&mut ambiguous);
+        assert!(ambiguous.read(&token).is_none());
+        fs::write(&child, b"edit").unwrap();
+        assert!(log.read("run", &token).is_none());
+        // Even restoring matching metadata cannot restore the original bytes.
+        log.snapshot.as_mut().unwrap().0[0].stamp = storage::stamp(&child).unwrap();
+        assert!(log.read("run", &token).is_none());
+    }
+
+    #[test]
+    fn shared_include_must_have_one_text_across_both_roots() {
+        let dir = fixture("profiles", "dummy");
+        let write = |file: &str, body: &str| {
+            let p = dir.0.join(file);
+            fs::write(&p, body).unwrap();
+            (p.clone(), storage::stamp(&p).unwrap())
+        };
+        let current = write("stage.txt", "#ScriptVersion[4]\n#include \"./mid.txt\"");
+        let legacy = write("player.txt", "#include \"./mid.txt\"");
+        write("mid.txt", "#include \"./leaf.txt\"");
+        let config = write("config.dat", "test");
+        let leaf = "#ScriptEncoding[UTF-8]\n// ©";
+        let (path, _) = write("leaf.txt", leaf);
+        let read = |stage, player: Option<crate::session::Input>| {
+            let plan = crate::session::Plan {
+                id: "run".into(),
+                root: dir.0.clone(),
+                log: dir.0.join("test.jsonl"),
+                drafts: vec![stage],
+                texts: None,
+                game: player.map(|p| (p, config.clone())),
+            };
+            let mut snapshot = Snapshot::default();
+            crate::stage::Stage::prepare_scoped(
+                &plan,
+                crate::engine::Syntax::Generations,
+                Some(&mut snapshot),
+            )
+            .unwrap();
+            snapshot.read(&source_id(path.to_str().unwrap()))
+        };
+        assert_eq!(
+            read(current.clone(), None).unwrap().3,
+            Some(digest(leaf.as_bytes()))
+        );
+        assert!(read(current.clone(), Some(legacy.clone())).is_none());
+        assert!(read(legacy.clone(), Some(current.clone())).is_none());
+        write("leaf.txt", "// ASCII");
+        assert_eq!(
+            read(current, Some(legacy)).unwrap().3,
+            Some(digest(b"// ASCII"))
+        );
+    }
+
+    #[test]
+    fn encoding_failure_blocks_the_same_id_even_after_a_warning() {
+        let dir = fixture("decode", "dummy");
+        let root = dir.0.join("root.txt");
+        fs::write(&root, b"source").unwrap();
+        let mut scope = Diagnostics::new("id".into(), dir.0.clone(), root.clone());
+        let mut snapshot = Snapshot::default();
+        snapshot.capture(
+            &root,
+            &root,
+            storage::stamp(&root).unwrap(),
+            b"source",
+            "source",
+        );
+        scope.snapshot = Some(snapshot);
+        let id = source_id(root.to_str().unwrap());
+        for (failed, expected) in [("other", true), (id.as_str(), false)] {
+            let warning = serde_json::json!({"event":"diagnostic","sourceId":id,"line":1,"code":"version.legacy"});
+            let error = serde_json::json!({"event":"diagnostic","sourceId":failed,"line":null,"code":"encoding.directive"});
+            scope.bytes = format!("{{\"event\":\"start\",\"logVersion\":2,\"columnUnit\":\"unicodeScalar\",\"indexBase\":1}}\n{warning}\n{error}\n{{\"event\":\"exit\",\"exitCode\":4}}\n").into_bytes();
+            scope.finish(Some(4));
+            assert_eq!(scope.read("id", &id).is_some(), expected);
+        }
+    }
+
     #[test]
     fn diagnostic_scope_and_registered_log() {
         let dir = fixture("diagnostics", "dummy");

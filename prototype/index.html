@@ -120,6 +120,11 @@
     #references-list mark {background:var(--accent);color:var(--bg);border-radius:3px}
     #references-panel small {margin-bottom:0}
     #symbols-panel {width:min(540px,85vw)}
+    #symbols-context-hint {display:block;color:var(--muted);margin:6px 0 12px}
+    #symbols-spacing {padding:10px 0;margin:8px 0;border-block:1px solid var(--border)}
+    #symbols-spacing summary {color:var(--accent);cursor:pointer}
+    #symbols-spacing button {float:none}
+    #spacing-preview {max-height:18vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
     #symbols-list {max-height:50vh;overflow:auto;overflow-wrap:anywhere}
     #symbols-list > * {display:block;float:none;text-align:left;width:100%;padding:6px;margin-block:2px}
     #api-panel {width:min(620px,86vw)}
@@ -191,6 +196,24 @@
     #nav-results div:hover,#nav-results [aria-selected=true] {background:var(--hover)}
     #nav-results [aria-selected=true] {box-shadow:inset 3px 0 var(--accent)}
     #navigation small {margin:12px 0 0}
+    #migration {width:min(770px,94vw);box-sizing:border-box;max-height:94vh;overflow:auto}
+    #migration[open] {display:flex;flex-direction:column}
+    #migration h2 {margin:0}
+    #migration-options {min-height:90px;overflow:auto}
+    #migration-conflicts {color:var(--warn)}
+    #migration p {margin:8px 0;overflow-wrap:anywhere}
+    #migration label {justify-content:start;align-items:baseline;gap:8px;margin:8px 0}
+    #migration small {margin:6px 0;line-height:1.6}
+    #migration fieldset {border:1px solid var(--border);margin:12px 0;min-width:0}
+    #migration legend {color:var(--accent)}
+    #migration code,#migration pre {white-space:pre-wrap;overflow-wrap:anywhere}
+    #migration pre {flex:none;max-height:22vh;overflow:auto;background:var(--surface);padding:12px;line-height:1.6}
+    #migration pre:empty {display:none}
+    #migration footer {padding:12px 0 0;border-top:1px solid var(--border);justify-content:end}
+    #migration button {float:none}
+    #migration-message {flex:1 1 16em;overflow-wrap:anywhere;font-size:14px;color:var(--fg)}
+    #migration-message[data-error] {color:var(--warn)}
+    #migration-copy {background:var(--accent);color:var(--panel);font-weight:600}
     #comparison {width:94vw;height:88vh;padding:16px;box-sizing:border-box;max-width:none;max-height:none}
     #comparison[open] {display:flex;flex-direction:column;gap:10px}
     #comparison button {float:none;white-space:nowrap}
@@ -256,6 +279,7 @@
     #engine-source {margin:0 0 6px;line-height:1.5}
     #engine-risk {color:var(--warn);margin:6px 0;line-height:1.5}
     #engine-panel {width:min(760px,86vw);overflow-wrap:anywhere}
+    #engine-info {white-space:pre-line}
     #engine-panel button:not(form button) {float:none}
     #engine-settings {border:1px solid var(--border);border-radius:6px;margin:10px 0;padding:10px}
     #engine-settings label[hidden] {display:none}
@@ -264,8 +288,11 @@
     #engine-settings span {width:6em}
     #engine-settings small {margin:8px 0 0;line-height:1.5}
     #engine-summary {cursor:help}
-    #engine-help {margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);
+    /* Reserve the tallest hint so hovering never moves the button under the pointer. */
+    #engine-help {display:grid;margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);
       background:var(--bg);font-size:13px;line-height:1.6;min-height:3.2em}
+    #engine-help > div {grid-area:1/1}
+    #engine-help > div[hidden] {display:block;visibility:hidden}
     #engine-help strong {margin-right:6px}
     #engine-log {max-height:40vh;overflow:auto}
     #engine-log div {white-space:pre-wrap;padding:8px;border-bottom:1px solid var(--border)}
@@ -299,6 +326,7 @@
     <button id="copy" title="Ctrl+Shift+S">別名保存</button>
     <button id="split" aria-pressed="false">左右分割</button>
     <button id="compare">差分比較</button>
+    <button id="migrate">世代4へ移行</button>
     <button id="grep" title="Ctrl+Shift+F">横断検索</button>
     <button id="recover">復旧</button>
     <label title="次に開く原稿や未開封の include 先に適用。BOM がある場合は優先します。">文字コード
@@ -329,7 +357,7 @@
       </main>
     </article>
   </section>
-  <footer><button id="reload" hidden>再読込</button><input id="fresh" type="file" hidden accept=".txt,.dnh,.dat"><span id="format"></span> <span id="mode"></span> <span id="status" role="status"></span><button id="snippets">スニペット</button><button id="dictionary">辞書</button><button id="api">API 一覧</button><button id="definition" title="定義へ移動 F12　入力補完 Ctrl+Space　引数ヒント Ctrl+Shift+Space">定義 F12</button><button id="references" title="Shift+F12">参照検索</button><button id="symbols" disabled>解析中…</button><button id="bookmark" title="現在行に追加・解除 Alt+F2">ブックマーク</button><button id="position" title="指定行へ移動 Ctrl+G"><output></output></button></footer>
+  <footer><button id="reload" hidden>再読込</button><input id="fresh" type="file" hidden accept=".txt,.dnh,.dat"><span id="format"></span> <span id="generation" title="このタブをルートにした ScriptVersion です。include 先は親の世代を継承します。詳細は「識別子」で確認できます。"></span> <span id="mode"></span> <span id="status" role="status"></span><button id="snippets">スニペット</button><button id="dictionary">辞書</button><button id="api">API 一覧</button><button id="definition" title="定義へ移動 F12　入力補完 Ctrl+Space（Tab で選び、Enter で確定。選ぶ前の Enter は改行）　引数ヒント Ctrl+Shift+Space">定義 F12</button><button id="references" title="Shift+F12">参照検索</button><button id="symbols" disabled>解析中…</button><button id="bookmark" title="現在行に追加・解除 Alt+F2">ブックマーク</button><button id="position" title="指定行へ移動 Ctrl+G"><output></output></button></footer>
   <dialog id="encoding-panel" aria-label="文字コードの確認" style="max-width:min(32em,85vw)">
     <h2>文字コードの確認</h2>
     <p id="encoding-info"></p>
@@ -343,6 +371,27 @@
     <button id="convert-copy">UTF-16LE（BOM 付き）で別名保存</button>
     <p>Windows 版では保存後、現在のタブがコピーに切り替わります。</p>
     <form method="dialog"><button>閉じる</button></form>
+  </dialog>
+  <dialog id="migration" aria-labelledby="migration-title">
+    <h2 id="migration-title">世代 4 への移行</h2>
+    <p id="migration-source"></p>
+    <small>選んだ変更を別のタブに開きます。元のタブとファイルは変更しません。保存・本体の起動は行いません。</small>
+    <div id="migration-options">
+      <label><input type="checkbox" id="migration-version">コピーに <code>#ScriptVersion[4]</code> を指定する</label>
+      <label><input type="checkbox" id="migration-utf8">コピーを UTF-8（BOM 付き）に変換する</label>
+      <fieldset><legend>修飾名への変更（任意）</legend>
+        <small>世代 4 でも旧名は使えます。選んだ名前のうち、この原稿で組み込みと確認できた箇所だけが変わります。</small>
+        <div id="migration-names"></div>
+      </fieldset>
+      <small id="migration-skipped"></small>
+      <p id="migration-conflicts"></p>
+    </div>
+    <pre id="migration-diff" tabindex="0" aria-label="変更前と変更後の差分"></pre>
+    <footer>
+      <div id="migration-message" role="status"></div>
+      <button id="migration-cancel" autofocus>キャンセル</button>
+      <button id="migration-copy" disabled>コピーを開く</button>
+    </footer>
   </dialog>
   <dialog id="comparison" aria-labelledby="diff-title">
     <div id="diff-bar">
@@ -370,6 +419,7 @@
       <legend>実行設定</legend>
       <div id="engine-source"></div>
       <label id="engine-stage-label" hidden><input type="checkbox" id="engine-stage" checked>原本を変更せず、include 先も UTF-16LE に一時変換（推奨）</label>
+      <label id="engine-diagnostics-label" hidden><input type="checkbox" id="engine-diagnostics" autocomplete="off">診断 2 を使う（対応本体を選び「起動して照会」が必要）</label>
       <div id="engine-risk" hidden>
         Reforge 1.0.1 は UTF-8 を Shift_JIS として読むため、原本のままでは文字化けする場合があります。
         <button id="engine-convert" type="button">文字コードの確認・別名保存…</button>
@@ -382,6 +432,7 @@
       <small id="engine-summary" role="status" tabindex="0"></small>
       <div id="engine-help">
         <div id="help-summary"><strong>設定ファイルとは？</strong>本体の config.exe で設定を保存すると、th_dnh.exe と同じ場所に config.dat ができます。手動選択ではこの config.dat を選んでください。</div>
+        <div id="help-diagnostics" hidden><strong>診断 2</strong>オンにして「起動して照会」で確認後、検査・実行で引数や呼出元を表示します。WriteLog の本文は記録しません。未対応の本体ではオフにしてください。</div>
         <div id="help-stage" hidden><strong>一時変換</strong>開いている原稿は編集内容を使います。各原稿と同じ場所にコピーを作り、終了後に削除します。オフにすると保存済みの原本を使います。</div>
         <div id="help-add" hidden><strong>本体フォルダ</strong>th_dnh.exe が入っているフォルダを選びます。設定ファイルと自機を自動で探します。</div>
         <div id="help-refresh" hidden><strong>再検索</strong>設定を保存したり自機を追加したりした後に押すと、選択中の本体フォルダをもう一度調べます。</div>
@@ -389,7 +440,7 @@
         <div id="help-folders" hidden><strong>本体・作業先</strong>実行に使う本体を履歴から選びます。初めて使うときは「本体フォルダを選択…」を押してください。</div>
         <div id="help-players" hidden><strong>自機</strong>プレイヤーが操作するキャラクターのスクリプトです。本体の script/player 内の候補から選ぶか、実行時にファイルを指定します。</div>
         <div id="help-check" hidden><strong>照合</strong>本体を起動せず、実行ファイルと同じ場所にある th_dnh.exe.editor.json の情報と一致するか確認します。</div>
-        <div id="help-query" hidden><strong>照会</strong>確認後に本体を起動して、対応する連携機能を調べます。原稿は実行しません。</div>
+        <div id="help-query" hidden><strong>照会</strong>確認後に本体を起動し、原稿を実行せずに世代と両辞書を照合します。do-while は L-01、continue は L-02、配列の a[i] += 1 などは L-05 前半、const・enum は L-03、Random::Real・Random::Int は A-01、Move::SetVelocity は A-02、Render::SetTransform は A-03、プレイモード（System::）と攻撃終了（Attack::）は B1、タスクグループ（Task::）は B2、演出待機（Attack::WaitForEffect）は B3 が必要です。本体を替えたら再照会してください。</div>
         <div id="help-static" hidden><strong>静的検査</strong>弾幕を再生せず、本体で原稿の誤りを調べます。自機と config.dat は不要です。</div>
         <div id="help-start" hidden><strong>現在の原稿を実行</strong>自機と本体の設定ファイル（config.dat）を使います。選択画面では config.exe で保存した config.dat を選びます。信頼できる原稿だけを実行してください。</div>
         <div id="help-stop" hidden><strong>停止</strong>この画面で開始した実行に停止を依頼します。別に起動した本体には影響しません。</div>
@@ -400,12 +451,12 @@
     <button id="engine-static" hidden>静的検査…</button>
     <button id="engine-start" hidden>現在の原稿を実行…</button>
     <button id="engine-stop" hidden>この実行を停止</button>
-    <p id="engine-info" role="status">照合は起動せずに行います。照会は確認後に本体を起動して対応機能を調べます。</p>
+    <p id="engine-info" role="status">照合は起動せずに行います。照会は確認後に本体を起動して対応機能を調べます。世代 4 は対応本体と世代別辞書をそろえ、先に照会してください。</p>
     <button id="engine-open">実行ログを開く</button>
     <button id="engine-follow" hidden>ログの追記を表示</button>
     <input type="file" hidden id="engine-live" accept=".jsonl">
     <input type="file" hidden id="engine-file" accept=".jsonl,.txt">
-    <small>UTF-8 JSON Lines（4 MiB・1 万行まで）。実行・検査後は「元の行へ」で移動します。手動ログでは対象フォルダを開いてください。実行後に原稿を変更すると位置がずれることがあります。</small>
+    <small>UTF-8 JSON Lines（4 MiB・1 万行まで）。実行・検査後は「元の行へ」で移動します。手動の v1 ログでは対象フォルダを開いてください。診断 2 は今回の実行・検査と同じ内容の原稿にだけ移動できます。</small>
     <label>移動先の文字コード（上部と共通） <select id="engine-encoding"></select></label>
     <p id="engine-status" role="status"></p>
     <div id="engine-log"></div>
@@ -648,6 +699,7 @@
     <form method="dialog"><button>閉じる</button></form>
     <h2>関数辞書</h2>
     <small id="dict-active"></small>
+    <small>ここでは従来の辞書を管理します。世代 4 は本体の世代別辞書を使います。現在のタブの解析に使う辞書は「識別子」で確認できます。</small>
     <label><span>保存済み</span><select id="dict-profiles"></select><button id="dict-remove" disabled>削除</button></label>
     <small>版を選んで「適用」で切り替えます。別の版名で適用すると新しく保存できます。</small>
     <input id="dict-file" type="file" accept=".json" hidden>
@@ -720,6 +772,18 @@
   <dialog id="symbols-panel" aria-label="識別子">
     <form method="dialog"><button>閉じる</button></form>
     <h2>宣言と確認項目</h2>
+    <label>解析する原稿の種類
+      <select id="symbols-context" title="ヘッダーがない場合、このタブの解析に使う登録表を選べます。原稿や本体の設定は変更しません。">
+        <option value="">自動判定</option>
+      </select>
+    </label>
+    <small id="symbols-context-hint"></small>
+    <details id="symbols-spacing" hidden>
+      <summary>修飾名の空白を整形</summary>
+      <small>同じ行にある :: 前後の空白だけを詰めます。コメント・改行・別ファイルは保持します。適用後は Ctrl+Z で取り消せます。</small>
+      <pre id="spacing-preview"></pre>
+      <button type="button" id="spacing-apply">このタブに適用</button>
+    </details>
     <small>解析の参考情報です。未解決の名前も含みます。行を選ぶと読み込み先の原稿にも移動できます。</small>
     <div id="symbols-list"></div>
   </dialog>

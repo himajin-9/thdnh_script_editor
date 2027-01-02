@@ -1,4 +1,6 @@
-export type Position = {path:string, line:number, column:number|null}
+import { diagnosticRows, validateEvent, type Origin } from './diagnostics.ts'
+
+export type Position = {path:string, line:number, column:number|null} | Origin
 export type Row = {text:string, position?:Position}
 const runOutcomes = ['正常終了','利用者停止','引数不正','入出力失敗','コンパイル失敗','実行時失敗']
 const positive = (n:unknown) => Number.isSafeInteger(n) && Number(n) > 0
@@ -17,19 +19,30 @@ export function diagnosticFile(files:File[], base:string|undefined, path:string)
 }
 
 // One decoder per run. Only completed records are visible until finish().
-export function createRunLog(staticOnly=false, aliases:[string,string][] = []) {
+export function createRunLog(staticOnly=false, aliases:[string,string][] = [], expected?:1|2) {
   const key = (path:string) => path.replaceAll('\\','/').toLowerCase()
   const original = new Map(aliases.map(([temporary,source])=>[key(temporary),source]))
   const outcomes = staticOnly ? ['検査成功','','引数不正','入出力失敗','コンパイル失敗','検査の内部エラー'] : runOutcomes
-  const decoder = new TextDecoder('utf-8',{fatal:true})
+  const decoder = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true})
   const rows:Row[] = []
   let code:number|undefined, ready = false, invalid = 0, diagnostics = 0
   let bytes = 0, count = 0, pending = '', closed = false
-  function record(line:string) {
+  let detailed = expected===2, rejectedHeader = false
+  const links = new Map<Row,Origin>()
+  function record(line:string, terminated:boolean) {
     const index = count++
     if (count > 10000) throw Error('ログは 1 万行までです。')
+    if (rejectedHeader) return
     try {
-      const e = JSON.parse(line)
+      const e = JSON.parse(index===0 ? line.replace(/^\ufeff/,'') : line)
+      if (!detailed && (e.logVersion!==undefined || e.columnUnit!==undefined || e.indexBase!==undefined || e.sourceId!==undefined)) {
+        detailed = true
+        if (index!==0) throw Error()
+      }
+      if (detailed) {
+        if (expected===1 || !terminated || line.includes('\r') || line.startsWith('\ufeff')) throw Error()
+        validateEvent(line,e)
+      }
       if (code !== undefined || (index === 0) !== (e.event === 'start')) throw Error()
       if (staticOnly && (e.event==='ready' || e.event==='WriteLog')) throw Error()
       switch (e.event) {
@@ -44,6 +57,15 @@ export function createRunLog(staticOnly=false, aliases:[string,string][] = []) {
           rows.push({text:'WriteLog　' + e.message})
           break
         case 'diagnostic': {
+          if (detailed) {
+            diagnostics++
+            for (const {text,position} of diagnosticRows(e)) {
+              const row = {text}
+              rows.push(row)
+              if (position && expected===2) links.set(row,position)
+            }
+            break
+          }
           if (!['warning','error'].includes(e.severity) || typeof e.code !== 'string' ||
               typeof e.message !== 'string' || !(e.path === null || typeof e.path === 'string') ||
               !(e.line === null || positive(e.line)) || !(e.column === null || positive(e.column)) ||
@@ -73,7 +95,8 @@ export function createRunLog(staticOnly=false, aliases:[string,string][] = []) {
       }
     } catch {
       invalid++
-      rows.push({text:'未認識 '+(index+1)+' 行目　'+line})
+      if (index===0) rejectedHeader = detailed = true
+      rows.push({text:'未認識 '+(index+1)+' 行目'+(detailed ? '　診断形式を確認できません。' : '　'+line)})
     }
   }
   function decode(chunk:Uint8Array, final:boolean) {
@@ -84,19 +107,22 @@ export function createRunLog(staticOnly=false, aliases:[string,string][] = []) {
     let text:string
     try { text = decoder.decode(chunk,{stream:!final}) }
     catch { throw Error('UTF-8 のログを選んでください。') }
-    const lines = (pending+text).split(/\r?\n/,10002)
+    const lines = (pending+text).split('\n',10002)
     pending = lines.pop()!
-    for (const line of lines) record(line)
-    if (final && pending) record(pending)
+    for (const line of lines) record(line,true)
+    if (final && pending) record(pending,false)
     closed = final
   }
   function result(processCode?:number) {
     const mismatch = processCode !== undefined && code !== processCode
     const outcome = code === undefined ? (closed ? '終了記録なし' : '追記待ち') : outcomes[code]+'（'+code+'）'
-    const status = (invalid ? '不正・未対応 '+invalid+' 行　' : '') +
+    const status = (detailed ? '診断 2 形式　' : '') + (invalid ? '不正・未対応 '+invalid+' 行　' : '') +
       (mismatch ? '終了コード不一致（プロセス '+processCode+'）　' : '') +
       outcome + '　診断 '+diagnostics+' 件'
-    return {rows,status,code,verified:closed && processCode !== undefined && !mismatch && !invalid}
+    const verified = closed && processCode !== undefined && !mismatch && !invalid
+    // No manual log, partial stream or mismatched process can create v2 links.
+    if (verified) for (const [row,position] of links) row.position = position
+    return {rows,status,code,verified}
   }
   return {
     append(chunk:Uint8Array) { decode(chunk,false); return result() },

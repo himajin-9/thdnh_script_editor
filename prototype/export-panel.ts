@@ -57,7 +57,7 @@ export function setupExport(start:()=>Session, focus:()=>void, saveAnalysis?:Non
       data.omitted.length + ' 件　警告 ' + data.warnings.length + ' 件'
     el('files').textContent = [
       ...data.files.map(f => f.id + ' ' + f.path + '　' + f.format + ' / ' + f.newline + '　' +
-        f.bytes + ' B' + (f.dirty ? '　未保存の編集を含む' : '')),
+        f.bytes + ' B　世代 '+(f.profile.effective ?? '要確認') + (f.dirty ? '　未保存の編集を含む' : '')),
       ...data.warnings,
       ...[...data.unresolved,...data.omitted].map(i => i.from + ':' + i.line + ' ' + i.reason + ' ' + (i.target ?? '')),
       '出力 SHA-256 ' + data.sha256

@@ -60,17 +60,23 @@ export function setupComparison<T extends Tab>(tabs: T[], current: () => T | und
     summary.textContent = '差分 ' + (index + 1) + ' / ' + changes.length
   }
 
-  function createViewer() {
+  function paneFont() {
     const pane = active()
     const options = monaco.editor.EditorOption
+    return {
+      fontFamily: pane.getOption(options.fontFamily), fontSize: pane.getOption(options.fontSize),
+      lineHeight: pane.getOption(options.lineHeight)
+    }
+  }
+
+  function createViewer() {
     const diff = monaco.editor.createDiffEditor(container, {
       automaticLayout: true, readOnly: true, originalEditable: false, domReadOnly: true,
       renderGutterMenu: false, renderMarginRevertIcon: false, renderIndicators: true,
       renderSideBySide: true, useInlineViewWhenSpaceIsLimited: false,
       ignoreTrimWhitespace: false, maxComputationTime: 5000,
       minimap: { enabled: false }, scrollBeyondLastLine: false,
-      fontFamily: pane.getOption(options.fontFamily), fontSize: pane.getOption(options.fontSize),
-      lineHeight: pane.getOption(options.lineHeight)
+      ...paneFont()
     })
     diff.onDidUpdateDiff(() => {
       const pair = diff.getModel()
@@ -131,7 +137,7 @@ export function setupComparison<T extends Tab>(tabs: T[], current: () => T | und
 
   button('compare').onclick = () => {
     const tab = current()
-    if (!tab || dialog.open || viewer) return
+    if (!tab || dialog.open || sides.length) return
     for (const [i, item] of tabs.entries()) {
       const { format, newline } = item.source
       const currentEnding = item.model.getLineCount() === 1 ? 'なし' : newline === 'なし' ? 'LF' : newline
@@ -147,6 +153,8 @@ export function setupComparison<T extends Tab>(tabs: T[], current: () => T | und
       ? sides.length - 1 : Math.max(0, right.selectedIndex - 1)
     if (left.selectedIndex === right.selectedIndex && tabs.length > 1) left.selectedIndex = 1
     dialog.showModal()
+    viewer?.updateOptions(paneFont())
+    viewer?.layout()
     compare()
   }
   left.onchange = right.onchange = compare
@@ -195,9 +203,9 @@ export function setupComparison<T extends Tab>(tabs: T[], current: () => T | und
   dialog.onclose = () => {
     if (dialog.open) return
     request++
+    // Monaco 0.58's shared hover factory captures the diff editor's service.
+    // Keep one viewer for the page, but release each comparison and both texts.
     clear()
-    viewer?.dispose()
-    viewer = undefined
     sides = []
     left.replaceChildren()
     right.replaceChildren()

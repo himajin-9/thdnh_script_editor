@@ -1,0 +1,57 @@
+{
+  "commit": "563b64e7efab11f3459fea8446ae55ff885d82f9",
+  "sha256": {
+    "3": "f8006792c288988f4b87397bddb0fd12d558627d6254e798d05224de0c1ac48f",
+    "4": "1f0434936bd00c2b1cce9f18e575bd8cb33538896b57bf56a894b0c9291e5e7d"
+  },
+  "entries": [
+    {
+      "kind": "function",
+      "table": "qualifiedCommon",
+      "name": "Real",
+      "qualifiedName": "Random::Real",
+      "oldName": null,
+      "internal": false,
+      "argc": 2,
+      "parameters": [
+        {
+          "name": "min",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "max",
+          "type": "real",
+          "unit": null
+        }
+      ],
+      "returns": "real 有限の binary64 で min < max のとき [min, max) の実数。1語消費。 メインスレッド専用。型・範囲が不正なら実行時エラー、消費なし。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedCommon",
+      "name": "Int",
+      "qualifiedName": "Random::Int",
+      "oldName": null,
+      "internal": false,
+      "argc": 2,
+      "parameters": [
+        {
+          "name": "min",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "max",
+          "type": "real",
+          "unit": null
+        }
+      ],
+      "returns": "real 整数の -2147483648 ≤ min < max ≤ 2147483648 で [min, max) の一様整数。棄却分を含め1語以上消費。 メインスレッド専用。型・範囲が不正なら実行時エラー、消費なし。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    }
+  ]
+}

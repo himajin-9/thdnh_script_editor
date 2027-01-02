@@ -406,7 +406,8 @@ pub async fn inspect_engine(
     docs: State<'_, Documents>,
     id: usize,
     probe: bool,
-) -> Result<String, String> {
+    diagnostics: Option<bool>,
+) -> Result<(String, Option<String>, Option<String>), String> {
     let root = docs
         .engines
         .lock()
@@ -420,13 +421,21 @@ pub async fn inspect_engine(
         if active.lock().unwrap().is_some() {
             return Err("本体を実行中です。".into());
         }
-        crate::engine::inspect(&root, probe, |hash| confirm_query(&window, &root, hash))
+        let extended = diagnostics.unwrap_or(false);
+        crate::engine::report_for(&root, probe, extended, |hash| {
+            confirm_query(&window, &root, hash, extended)
+        })
     })
     .await
     .map_err(|_| "照合を中止しました。".to_owned())?
 }
 
-fn confirm_query(window: &tauri::WebviewWindow, root: &Path, hash: &str) -> bool {
+fn confirm_query(
+    window: &tauri::WebviewWindow,
+    root: &Path,
+    hash: &str,
+    diagnostics: bool,
+) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         IDYES, MB_DEFBUTTON2, MB_ICONWARNING, MB_YESNO,
     };
@@ -434,8 +443,13 @@ fn confirm_query(window: &tauri::WebviewWindow, root: &Path, hash: &str) -> bool
         return false;
     };
     let exe = root.join("th_dnh.exe");
+    let extra = if diagnostics {
+        "\n診断 2 の専用情報も照合し、一致した場合に限り --diagnostics=2 を別に照会します。"
+    } else {
+        ""
+    };
     let message=wide(&format!(
-        "信頼できる本体を起動して連携機能を照会しますか？\n対応情報と一致しましたが、配布元の保証はありません。\n引数は --editor-capabilities のみです。\n\n{}\nSHA-256 {hash}",
+        "信頼できる本体を起動して連携機能を照会しますか？\n配布元の保証はありません。原稿は渡しません。\n--editor-capabilities で照会し、対応本体と両辞書が一致した場合だけ --generations=1 を付けて追加照会します。{extra}\n\n{}\nSHA-256 {hash}",
         exe.display()
     ));
     // Native modal confirmation, default No. The buffers outlive MessageBoxW.
@@ -562,7 +576,12 @@ pub fn choose_input(
     Ok(Some((docs.register(path), stamp)))
 }
 
-fn confirm_launch(window: &tauri::WebviewWindow, plan: &crate::session::Plan, hash: &str) -> bool {
+fn confirm_launch(
+    window: &tauri::WebviewWindow,
+    plan: &crate::session::Plan,
+    hash: &str,
+    diagnostics: bool,
+) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         IDYES, MB_DEFBUTTON2, MB_ICONWARNING, MB_YESNO,
     };
@@ -578,13 +597,18 @@ fn confirm_launch(window: &tauri::WebviewWindow, plan: &crate::session::Plan, ha
         ("静的検査", "ユーザー処理は実行しません。".to_owned())
     };
     let exe = plan.root.join("th_dnh.exe");
+    let log_mode = if diagnostics {
+        "診断 2（--diagnostics=2）を再照会し、一致しなければ中止します。\n"
+    } else {
+        ""
+    };
     let mode = if plan.texts.is_some() {
         "開いている原稿の編集内容、自機（実行時）、include 先を各原本と同じ場所に UTF-16LE の一時ファイルとして作成します。原稿は上書きしません。終了後に削除します。\n一時コピーを"
     } else {
-        "保存済み原稿を"
+        "保存済み原稿・自機（実行時）・include 先の世代を確認して、保存済み原稿を"
     };
     let message=wide(&format!(
-        "本体に照会し、{mode}{action}しますか？\n配布元は保証されません。信頼できる本体と原稿だけを選んでください。\n\n本体　{}\nSHA-256 {hash}\n原稿　{}\n{inputs}\n作業先　{}\nログ　{}",
+        "{log_mode}本体に照会し、{mode}{action}しますか？\n配布元は保証されません。信頼できる本体と原稿だけを選んでください。\n\n本体　{}\nSHA-256 {hash}\n原稿　{}\n{inputs}\n作業先　{}\nログ　{}",
         exe.display(),plan.drafts[0].0.display(),plan.root.display(),plan.log.display()));
     // Buffers remain alive throughout the modal call. No is the default.
     let answer = unsafe {
@@ -605,6 +629,8 @@ pub async fn start_run(
     id: usize,
     drafts: Vec<Registered>,
     texts: Option<Vec<String>>,
+    generation_hash: Option<String>,
+    diagnostic_hash: Option<String>,
     check: bool,
     game: Option<(Registered, Registered)>,
 ) -> Result<(String, String, Vec<(PathBuf, PathBuf)>), String> {
@@ -655,7 +681,11 @@ pub async fn start_run(
             id,
             log,
         };
-        let child = plan.start(|hash| confirm_launch(&window, &plan, hash))?;
+        let mut child = plan.start_with(
+            generation_hash.as_deref(),
+            diagnostic_hash.as_deref(),
+            |hash| confirm_launch(&window, &plan, hash, diagnostic_hash.is_some()),
+        )?;
         let mut state = active.lock().unwrap();
         let aliases = child
             .stage
@@ -667,6 +697,7 @@ pub async fn start_run(
             plan.root.clone(),
             plan.drafts[0].0.clone(),
         );
+        diag.snapshot = child.snapshot.take();
         diag.aliases = aliases.clone();
         *diagnostics.lock().unwrap() = Some(diag);
         *state = Some(child);
@@ -700,6 +731,9 @@ pub async fn poll_run(
             *log = None;
         } else if let Some(run) = log.as_mut() {
             run.update(&update.0);
+            if update.3 {
+                run.finish(update.4);
+            }
         }
         if update.3 {
             *state = None;
@@ -715,9 +749,9 @@ pub async fn diagnostic_source(
     docs: State<'_, Documents>,
     id: String,
     path: String,
-) -> ResultOf<Option<Source>> {
+) -> ResultOf<Option<(String, String, String, Vec<u8>, Option<String>)>> {
     let diagnostics = docs.diagnostics.clone();
-    let Some((path, stamp, bytes)) = tauri::async_runtime::spawn_blocking(move || {
+    let Some((path, stamp, bytes, digest)) = tauri::async_runtime::spawn_blocking(move || {
         diagnostics.lock().ok()?.as_ref()?.read(&id, &path)
     })
     .await
@@ -730,7 +764,7 @@ pub async fn diagnostic_source(
         .and_then(|n| n.to_str())
         .ok_or("ファイル名を取得できません。")?
         .to_owned();
-    Ok(Some((docs.register(path), stamp, name, bytes)))
+    Ok(Some((docs.register(path), stamp, name, bytes, digest)))
 }
 
 fn engine_file(window: &tauri::WebviewWindow) -> ResultOf<PathBuf> {

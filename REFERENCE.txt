@@ -1,0 +1,947 @@
+弾幕風 ph3 Script Editor 2.0.0　世代別 関数・定数リファレンス
+
+本体 Reforge 2.0.0 の辞書 v2 を元にした検索用の一覧です。Ctrl+F で名前を探せます。
+世代 3 は第 2 部、世代 4 は第 1 部と第 2 部を使います。世代の判定は COMPATIBILITY.txt、
+エディタ内での絞り込みと引数ヒントは GUIDE.txt の「6」を参照してください。
+
+・関数は 名前(引数名 型 [単位], …) → 戻り値 の順です。() は引数 0 個です。
+  記載した型や単位は説明用です。括弧内には実際の値や式だけを書いてください。
+  例　世代 3 と 4 で sin(90)、世代 4 で Math::Sin(90) はいずれも 1 を返します。
+・〔 〕は本体の登録表です。原稿の種類や呼び出す時点によって利用できる項目が違います。
+  一覧掲載だけでは使用可否を判定できません。対象の原稿と対応本体で確認してください。
+・定数には () がありません。同じ名前でも登録表が違う定数は登録ごとに載せています。
+  世代 4 の修飾名は :: を含めて使います。旧名の記載がある 7 件は旧名も使えます。
+  rand と Random::Real / Random::Int は範囲や乱数の消費が異なり、置換対象外です。
+
+出典　弾幕風 ph3（mkm）および Reforge（himajin-9）、各 NYSL 0.9982。himajin-9 が
+公開用に整形。生成元 2be0f1190ea4c5b3daf2eadb2d872e75d40568d6。
+th_dnh.g3.v2.json と th_dnh.g4.v2.json の照合値は COMPATIBILITY.txt にあります。
+内部用は両世代とも 18 件ずつ除外しました。世代 3 は関数 556 件と定数 329 件、
+世代 4 は関数 577 件と定数 332 件です。旧本体の対応範囲は版によって異なります。
+
+
+第 1 部　世代 4 の追加分
+
+■ 関数　21 件
+
+Attack::EnableEndEvent()  →  返却なし。所有元で一度だけの同期通知 Attack::End を事前登録。重複登録可。  〔qualifiedAttack〕
+Attack::GetEndDestination()  →  string 実際の予定から next-attack / next-stage / result / exit。未確定・対象外は unknown。  〔qualifiedAttack〕
+Attack::GetEndReason()  →  string 所有元で defeat / timeout / abort。未確定・対象外は unknown。  〔qualifiedAttack〕
+Attack::HasNextAttack()  →  real 今回の遷移に次の攻撃があれば 1、なければ 0、未確定・対象外は -1。  〔qualifiedAttack〕
+Attack::IsLastAttack()  →  real 定義された攻撃列の末尾なら 1、それ以外は 0、未確定・対象外は -1。  〔qualifiedAttack〕
+Attack::WaitForEffect(group string, frames real [論理フレーム])  →  boolean 所有元の Attack::End 内で、一度だけ演出グループの完了を待つよう登録。空名・閉鎖中・整数1〜3600以外・強制終了時は false。通知フレームとポーズを数えず、期限で残る対象を停止。  〔qualifiedAttack〕
+Item::CreateA1(kind real, x real [px], y real [px], score real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕  旧名 CreateItemA1
+Math::Cos(angle real [度])  →  real −1～1  〔commonFunction〕  旧名 cos
+Math::Sin(angle real [度])  →  real −1～1  〔commonFunction〕  旧名 sin
+Move::SetVelocity(id real, speed real [px/フレーム], angle real [度])  →  返却なし  〔qualifiedStage〕
+Player::GetSpellManageObject()  →  real 管理オブジェクトID。自機または管理対象がなければ−1。  〔stgPlayerFunction〕  旧名 GetSpellManageObject
+Random::Int(min real, max real)  →  real 整数の -2147483648 ≤ min < max ≤ 2147483648 で [min, max) の一様整数。棄却分を含め1語以上消費。 メインスレッド専用。型・範囲が不正なら実行時エラー、消費なし。  〔qualifiedCommon〕
+Random::Real(min real, max real)  →  real 有限の binary64 で min < max のとき [min, max) の実数。1語消費。 メインスレッド専用。型・範囲が不正なら実行時エラー、消費なし。  〔qualifiedCommon〕
+Render::SetTransform(id real, x real, y real, z real, sx real, sy real, sz real)  →  返却なし  〔qualifiedDx〕
+Shot::CreateA1(x real [px], y real [px], speed real [px/フレーム], angle real [度], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕  旧名 CreateShotA1
+System::GetPlayMode()  →  string 通し run、練習 practice-single / practice-multi、other、unknown、独自の custom/ 名。再生中かどうかとは独立。同じパッケージ内の遷移・リトライで保持。セッション終了時に破棄し、通常リトライを含む新規開始時に初期化。  〔qualifiedControl〕
+System::SetPlayMode(name string)  →  boolean 制御元の初期化中、初回攻撃開始前に標準名または custom/ 以下の空でない名前を指定。不正・権限外・確定後は false で不変。同じパッケージ内のリトライでは再指定不可。  〔qualifiedControl〕
+Task::EnableGroup(name string)  →  boolean 全メンバー解放後に新規起動を再許可。終了通知中に停止したグループは当該攻撃の後始末まで不可。空文字・文字列以外は false。  〔qualifiedTask〕
+Task::GetGroupCount(name string)  →  real 同じ VM の未解放 task 数。実行中・休止中・停止処理中を含む。未知名は 0、空文字・文字列以外は -1。  〔qualifiedTask〕
+Task::SetSpawnGroup(name string)  →  boolean 現在の実行文脈から起動する子 task の所属を指定。空文字で親の所属（ルートは未所属）の継承へ戻す。閉鎖中の名前も指定可。文字列以外は false。  〔qualifiedTask〕
+Task::StopGroup(name string)  →  boolean 同じ VM の指定グループを閉じ、全メンバーを安全点で停止。未知名と再停止も可。空文字・文字列以外は false。  〔qualifiedTask〕
+
+■ 定数　3 件
+
+Attack::End  〔qualifiedAttackConstant〕
+Item::Point  〔stgFunction〕  旧名 ITEM_POINT
+Math::Pi  〔operations〕  旧名 pi
+
+
+第 2 部　世代 3・4 共通
+
+■ 関数　556 件
+
+absolute(x real)  →  real 符号を除いた大きさ  〔operations〕
+acos(x real)  →  real 0～180度  〔commonFunction〕
+AddArchiveFile(path string)  →  boolean 登録成功または同じパスが登録済みならtrue、開けなければfalse。  〔stgControlFunction〕
+AddGraze(amount real)  →  返却なし  〔stgControlFunction〕
+AddPoint(amount real)  →  返却なし  〔stgControlFunction〕
+AddReplayTargetVirtualKey(id real)  →  返却なし  〔stgControlFunction〕
+AddScore(amount real)  →  返却なし  〔stgControlFunction〕
+AddVirtualKey(id real, key real, button real)  →  返却なし  〔stgControlFunction〕
+append(items 配列, item 要素と同型)  →  配列 追加後の並び  〔operations〕
+asin(x real)  →  real −90～90度  〔commonFunction〕
+assert(condition boolean, message string)  →  返却なし  〔operations〕
+atan(x real)  →  real 有限の入力で−90度より大きく90度未満  〔commonFunction〕
+atan2(y real, x real)  →  real −180～180度  〔commonFunction〕
+atoi(text string)  →  real 読み取った整数  〔commonFunction〕
+ator(text string)  →  real 読み取った値  〔commonFunction〕
+CallSpell()  →  返却なし  〔stgPlayerFunction〕
+CancelCollectItems()  →  返却なし  〔stgFunction〕
+ceil(x real)  →  real x 以上の最小の整数  〔operations〕
+ClearAreaCommonData(area string)  →  返却なし  〔commonFunction〕
+ClearCommonData()  →  返却なし  〔commonFunction〕
+ClearInvalidRenderPriority()  →  返却なし  〔stgControlFunction〕
+ClosePackage()  →  返却なし  〔stgPackageFunction〕
+CloseScript(id real)  →  返却なし  〔commonFunction〕
+CloseStgScene()  →  返却なし  〔stgFunction〕
+CollectAllItems()  →  返却なし  〔stgFunction〕
+CollectItemsByType(kind real)  →  返却なし  〔stgFunction〕
+CollectItemsInCircle(x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+CopyCommonDataArea(dest string, src string)  →  返却なし  〔commonFunction〕
+cos(angle real [度])  →  real −1～1  〔commonFunction〕
+CreateCommonDataArea(area string)  →  返却なし  〔commonFunction〕
+CreateCurveLaserA1(x real [px], y real [px], speed real [px/フレーム], angle real [度], length real [px], width real [px], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateItemA1(kind real, x real [px], y real [px], score real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateItemA2(kind real, x real [px], y real [px], toX real [px], toY real [px], score real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateItemScore(score real, x real [px], y real [px])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateItemU1(image real, x real [px], y real [px], score real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateItemU2(image real, x real [px], y real [px], toX real [px], toY real [px], score real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateLooseLaserA1(x real [px], y real [px], speed real [px/フレーム], angle real [度], length real [px], width real [px], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreatePlayerShotA1(x real [px], y real [px], speed real [px/フレーム], angle real [度], damage real, life real, graphic real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgPlayerFunction〕
+CreateRenderTarget(name string)  →  boolean 作成成功または同名の登録があればtrue。  〔dxFunction〕
+CreateShotA1(x real [px], y real [px], speed real [px/フレーム], angle real [度], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateShotA2(x real [px], y real [px], speed real [px/フレーム], angle real [度], accel real [px/フレーム²], limit real [px/フレーム], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateShotB1(x real [px], y real [px], vx real [px/フレーム], vy real [px/フレーム], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateShotB2(x real [px], y real [px], vx real [px/フレーム], vy real [px/フレーム], ax real [px/フレーム²], ay real [px/フレーム²], limitX real [px/フレーム], limitY real [px/フレーム], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateShotOA1(origin real, speed real [px/フレーム], angle real [度], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateShotOB1(origin real, vx real [px/フレーム], vy real [px/フレーム], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+CreateStraightLaserA1(x real [px], y real [px], angle real [度], length real [px], width real [px], duration real [フレーム], graphic real, delay real [フレーム])  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+DeleteAreaCommonData(area string, key string)  →  返却なし  〔commonFunction〕
+DeleteCommonData(key string)  →  返却なし  〔commonFunction〕
+DeleteShotAll(kind real, mode real)  →  返却なし  〔stgFunction〕
+DeleteShotInCircle(kind real, mode real, x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+EndScript()  →  返却なし  〔eventFunction〕
+erase(items 配列, index real)  →  配列 除去後の並び  〔operations〕
+FinalizeStageScene()  →  返却なし  〔stgPackageFunction〕
+floor(x real)  →  real x 以下の最大の整数  〔operations〕
+Get2DCameraAngleZ()  →  real Z軸回転角（度）。  〔dxFunction〕
+Get2DCameraRatio()  →  real 縦横の大きい方の拡大率（1が等倍）。  〔dxFunction〕
+Get2DCameraRatioX()  →  real 横方向の拡大率（1が等倍）。  〔dxFunction〕
+Get2DCameraRatioY()  →  real 縦方向の拡大率（1が等倍）。  〔dxFunction〕
+Get2DCameraX()  →  real 注視点のX座標（px）。  〔dxFunction〕
+Get2DCameraY()  →  real 注視点のY座標（px）。  〔dxFunction〕
+Get2dPosition(x real, y real, z real)  →  real配列 画面座標 [X, Y]（px）。  〔dxFunction〕
+GetAllEnemyID()  →  real配列 敵ID一覧。該当なしなら空配列。  〔stgFunction〕
+GetAllEnemyIntersectionPosition()  →  real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。  〔stgFunction〕
+GetAngleToPlayer(id real)  →  real −180～180度。自機または対象がない場合は−1。  〔stgFunction〕
+GetAreaCommonData(area string, key string, fallback 任意)  →  任意 保存値。領域またはキーがないときは既定値  〔commonFunction〕
+GetCameraAzimuthAngle()  →  real 方位角（度、XZ平面で+Xを0として+Z方向が正）。  〔dxFunction〕
+GetCameraElevationAngle()  →  real 仰角（度、+Y方向が正）。  〔dxFunction〕
+GetCameraFocusPermitPriorityI()  →  real 優先度の番号。  〔stgFunction〕
+GetCameraFocusX()  →  real 注視点のX座標（空間座標単位）。  〔dxFunction〕
+GetCameraFocusY()  →  real 注視点のY座標（空間座標単位）。  〔dxFunction〕
+GetCameraFocusZ()  →  real 注視点のZ座標（空間座標単位）。  〔dxFunction〕
+GetCameraPitch()  →  real ピッチ角（度）。  〔dxFunction〕
+GetCameraRadius()  →  real 注視点を中心とする半径（空間座標単位）。  〔dxFunction〕
+GetCameraRoll()  →  real ロール角（度）。  〔dxFunction〕
+GetCameraX()  →  real 視点のX座標。  〔dxFunction〕
+GetCameraY()  →  real 視点のY座標。  〔dxFunction〕
+GetCameraYaw()  →  real ヨー角（度）。  〔dxFunction〕
+GetCameraZ()  →  real 視点のZ座標。  〔dxFunction〕
+GetCommonData(key string, fallback 任意)  →  任意 保存値。領域またはキーがないときは既定値  〔commonFunction〕
+GetCommonDataAreaKeyList()  →  string配列 領域名一覧  〔commonFunction〕
+GetCommonDataValueKeyList(area string)  →  string配列 キーの一覧  〔commonFunction〕
+GetCurrentDateTimeS()  →  string 年月日時分秒の14桁  〔commonFunction〕
+GetCurrentFps()  →  real 更新回数（フレーム/秒）。  〔stgControlFunction〕
+GetCurrentScriptDirectory()  →  string 現在のスクリプトのディレクトリ  〔commonFunction〕
+GetDirectoryList(path string)  →  string配列 ディレクトリパスの一覧  〔commonFunction〕
+GetEnemyBossObjectID()  →  real配列 ボスの敵ID一覧。シーンや進行中データがなければ空配列。  〔stgFunction〕
+GetEnemyBossSceneObjectID()  →  real ボスシーンID。未登録または削除済みなら−1。  〔stgFunction〕
+GetEnemyIntersectionPosition(x real [px], y real [px], count real)  →  real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。  〔stgFunction〕
+GetEnemyIntersectionPositionByIdA1(id real)  →  real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。  〔stgFunction〕
+GetEnemyIntersectionPositionByIdA2(id real, x real [px], y real [px])  →  real二次元配列 各点は [X, Y]（px）。該当なしなら空配列。  〔stgFunction〕
+GetEventArgument(index real)  →  任意 指定した引数  〔commonFunction〕
+GetEventType()  →  real イベント種別番号  〔commonFunction〕
+GetEventValue(name string)  →  real・boolean・string 格納値  〔eventFunction〕
+GetFileDirectory(path string)  →  string ディレクトリ部分  〔commonFunction〕
+GetFilePathList(path string)  →  string配列 ファイルパスの一覧  〔commonFunction〕
+GetFreePlayerScriptCount()  →  real 現在の登録件数。  〔stgControlFunction〕
+GetFreePlayerScriptInfo(index real, info real)  →  string INFO_SCRIPT_PATH はパス、INFO_SCRIPT_ID は識別子、INFO_SCRIPT_TITLE は題名、INFO_SCRIPT_TEXT は説明、INFO_SCRIPT_IMAGE は画像パス、INFO_SCRIPT_REPLAY_NAME はリプレイ名。  〔stgControlFunction〕
+GetGraze()  →  real グレイズ数。ステージ情報がなければ0。  〔stgControlFunction〕
+GetIntersectionRegistedEnemyID()  →  real配列 敵ID一覧。点がなければ空配列。  〔stgFunction〕
+GetItemRenderPriorityI()  →  real 優先度の番号。  〔stgFunction〕
+GetKeyState(key real)  →  real KEY_FREE（未押下）、KEY_PUSH（押下直後）、KEY_HOLD（押下中）、KEY_PULL（解放直後）。  〔dxFunction〕
+GetLoadFreePlayerScriptList()  →  real 読み込んだ件数。  〔stgControlFunction〕
+GetMainPackageScriptPath()  →  string メインファイルのパス。パッケージ制御部がなければ空文字列。  〔stgControlFunction〕
+GetMainScriptDirectory()  →  string メインスクリプトのディレクトリ  〔commonFunction〕
+GetMainStgScriptDirectory()  →  string ステージのメインスクリプトの格納ディレクトリ。  〔stgFunction〕
+GetMainStgScriptPath()  →  string ステージのメインスクリプトのファイルパス。  〔stgFunction〕
+GetModuleDirectory()  →  string モジュールのディレクトリ  〔commonFunction〕
+GetMouseMoveZ()  →  real DirectInputのZ方向移動量。  〔dxFunction〕
+GetMouseState(button real)  →  real KEY_FREE（未押下）、KEY_PUSH（押下直後）、KEY_HOLD（押下中）、KEY_PULL（解放直後）。  〔dxFunction〕
+GetMouseX()  →  real マウスのX座標（px）。  〔dxFunction〕
+GetMouseY()  →  real マウスのY座標（px）。  〔dxFunction〕
+GetObject2dPosition(id real)  →  real配列 画面座標 [X, Y]（px）。  〔dxFunction〕
+GetObjectDistance(first real, second real)  →  real 距離。どちらかが無効、または差の整数変換失敗なら−1。  〔dxFunction〕
+GetOwnScriptID()  →  real 自分のスクリプトID  〔commonFunction〕
+GetPackageTime()  →  real 経過時間（ミリ秒）。  〔stgControlFunction〕
+GetPlayerClip()  →  real配列 左、上、右、下の順（px）。  〔stgFunction〕
+GetPlayerDownStateFrame()  →  real 撃墜状態の設定フレーム数。自機がなければ0。  〔stgFunction〕
+GetPlayerID()  →  string 自機の識別子。情報がなければ空文字列。  〔stgControlFunction〕
+GetPlayerInvincibilityFrame()  →  real 無敵時間の残りフレーム数。自機がなければ0。  〔stgFunction〕
+GetPlayerLife()  →  real 残機数。自機がなければ0。  〔stgFunction〕
+GetPlayerObjectID()  →  real 自機オブジェクトID。初期値は−1。  〔stgFunction〕
+GetPlayerPower()  →  real パワー。自機がなければ0。  〔stgFunction〕
+GetPlayerRebirthFrame()  →  real 喰らいボムの受付フレーム数。自機がなければ0。  〔stgFunction〕
+GetPlayerRenderPriorityI()  →  real 描画優先度。自機を取得できなければ30。  〔stgFunction〕
+GetPlayerReplayName()  →  string 自機のリプレイ用の名前。情報がなければ空文字列。  〔stgControlFunction〕
+GetPlayerScriptID()  →  real 自機スクリプトID。初期値は−1。  〔stgFunction〕
+GetPlayerSpeed()  →  real配列 高速、低速の順（px/フレーム）。  〔stgFunction〕
+GetPlayerSpell()  →  real 残りスペル数。自機がなければ0。  〔stgFunction〕
+GetPlayerState()  →  real 自機の状態番号。自機不在の場合は終了状態（STATE_END）。  〔stgFunction〕
+GetPlayerX()  →  real X座標（px）。自機がなければ0。  〔stgFunction〕
+GetPlayerY()  →  real Y座標（px）。自機がなければ0。  〔stgFunction〕
+GetPoint()  →  real ポイント。ステージ情報がなければ0。  〔stgControlFunction〕
+GetReplayFps()  →  real 記録されたFPSの整数部。通常プレイ、記録範囲外、変換不能時は0。  〔stgFunction〕
+GetReplayInfo(index real, info real)  →  REPLAY_FILE_PATH、REPLAY_DATE_TIME、REPLAY_USER_NAME、REPLAY_PLAYER_NAME、REPLAY_COMMENT は順にパス、日時（年/月/日 時:分）、ユーザー名、自機名、コメントのstring。REPLAY_TOTAL_SCORE と REPLAY_FPS_AVERAGE は総得点と平均FPSのreal。REPLAY_STAGE_INDEX_LIST、REPLAY_STAGE_START_SCORE_LIST、REPLAY_STAGE_LAST_SCORE_LIST は各面の番号、開始得点、終了得点のreal配列。  〔stgControlFunction〕
+GetReplayUserData(index real, key string)  →  任意 保存された値。キーがなければ値なし。  〔stgControlFunction〕
+GetReservedRenderTargetName(index real)  →  string `__RESERVED_RENDER_TARGET__` に十進の番号を付けた名前。  〔stgControlFunction〕
+GetScore()  →  real スコア。ステージ情報がなければ0。  〔stgControlFunction〕
+GetScreenHeight()  →  real 画面の高さ（px）。  〔dxFunction〕
+GetScreenWidth()  →  real 画面の幅（px）。  〔dxFunction〕
+GetScriptArgument(index real)  →  任意 指定位置に格納された値  〔commonFunction〕
+GetScriptArgumentCount()  →  real 引数の個数  〔commonFunction〕
+GetScriptInfoA1(path string, info real)  →  string INFO_SCRIPT_PATH はパス、INFO_SCRIPT_ID は識別子、INFO_SCRIPT_TITLE は題名、INFO_SCRIPT_TEXT は説明、INFO_SCRIPT_IMAGE は画像パス、INFO_SCRIPT_REPLAY_NAME はリプレイ名。INFO_SCRIPT_TYPE はrealの種別番号。  〔stgControlFunction〕
+GetScriptPathList(path string, kind real)  →  string配列 正規化したパス一覧。種別の整数変換失敗時は空配列。  〔stgControlFunction〕
+GetScriptResult(id real)  →  任意 保存された値  〔commonFunction〕
+GetShotCount(target real)  →  real 弾数。整数変換失敗時は0。  〔stgFunction〕
+GetShotDataInfoA1(graphic real, target real, info real)  →  INFO_RECT は先頭矩形の左・上・右・下、INFO_DELAY_COLOR は遅延色のRGBのreal配列。INFO_BLEND は合成方式、INFO_COLLISION は先頭判定半径（なければ0）のreal値。INFO_COLLISION_LIST は半径・X・Yのreal配列の一覧。  〔stgFunction〕
+GetShotIdInCircleA1(x real [px], y real [px], radius real [px])  →  real配列 弾のID一覧。整数変換失敗時は空配列。  〔stgFunction〕
+GetShotIdInCircleA2(x real [px], y real [px], radius real [px], target real)  →  real配列 弾のID一覧。整数変換失敗時は空配列。  〔stgFunction〕
+GetShotRenderPriorityI()  →  real 優先度の番号。  〔stgFunction〕
+GetSpellManageObject()  →  real 管理オブジェクトID。自機または管理対象がなければ−1。  〔stgPlayerFunction〕
+GetStageSceneResult()  →  real 中断、撃墜、クリアなどの結果番号。履歴が空なら内部の未確定値。  〔stgPackageFunction〕
+GetStageSceneState()  →  real パッケージ制御中は STAGE_STATE_FINISHED、それ以外は−1。  〔stgPackageFunction〕
+GetStageTime()  →  real 経過時間（ミリ秒）。  〔stgControlFunction〕
+GetStageTimeF()  →  real 現在のフレーム番号。  〔stgControlFunction〕
+GetStgFrameHeight()  →  real 高さ（下端−上端）（px）。  〔stgControlFunction〕
+GetStgFrameLeft()  →  real 左端（px）。  〔stgControlFunction〕
+GetStgFrameRenderPriorityMaxI()  →  real 優先度の番号。  〔stgFunction〕
+GetStgFrameRenderPriorityMinI()  →  real 優先度の番号。  〔stgFunction〕
+GetStgFrameTop()  →  real 上端（px）。  〔stgControlFunction〕
+GetStgFrameWidth()  →  real 幅（右端−左端）（px）。  〔stgControlFunction〕
+GetTarget()  →  real 対象ID  〔eventFunction〕
+GetTextureHeight(path string)  →  real 画像の高さ（px）。未登録なら0。  〔dxFunction〕
+GetTextureWidth(path string)  →  real 画像の幅（px）。未登録なら0。  〔dxFunction〕
+GetTransitionRenderTargetName()  →  string 描画先名。  〔dxFunction〕
+GetValidReplayIndices()  →  real配列 登録済みの番号。  〔stgControlFunction〕
+GetVirtualKeyState(id real)  →  real KEY_FREE（未押下）、KEY_PUSH（押下直後）、KEY_HOLD（押下中）、KEY_PULL（解放直後）。  〔dxFunction〕
+InitializeStageScene()  →  返却なし  〔stgPackageFunction〕
+InstallFont(path string)  →  boolean 成功ならtrue。描画部なし、読込失敗時はfalse。  〔dxFunction〕
+IntToString(x real)  →  string 整数文字列  〔commonFunction〕
+IsCloseScript(id real)  →  boolean 不在または終了済みならtrue  〔commonFunction〕
+IsCommonDataAreaExists(area string)  →  boolean 存在すればtrue  〔commonFunction〕
+IsIntersected_Line_Circle(x1 real [px], y1 real [px], x2 real [px], y2 real [px], width real [px], x real [px], y real [px], radius real [px])  →  boolean 交差ならtrue。  〔stgFunction〕
+IsIntersected_Obj_Obj(first real, second real)  →  boolean 1組でも交差すればtrue。  〔stgFunction〕
+IsPermitPlayerShot()  →  boolean 許可ならtrue。自機不在ならfalse。  〔stgFunction〕
+IsPermitPlayerSpell()  →  boolean 許可ならtrue。自機不在ならfalse。  〔stgFunction〕
+IsPixelShaderSupported(major real, minor real)  →  boolean 対応していればtrue。  〔dxFunction〕
+IsPlayerLastSpellWait()  →  boolean 両条件を満たせばtrue。自機不在ならfalse。  〔stgFunction〕
+IsPlayerSpellActive()  →  boolean 存在すればtrue。自機不在ならfalse。  〔stgFunction〕
+IsReplay()  →  boolean 再生中ならtrue。  〔stgControlFunction〕
+IsReplayUserDataExists(index real, key string)  →  boolean キーがあればtrue。  〔stgControlFunction〕
+IsSkip()  →  boolean いずれかが有効ならtrue  〔eventFunction〕
+IsValidReplayIndex(index real)  →  boolean 登録済みならtrue。  〔stgControlFunction〕
+itoa(x real)  →  string 整数文字列  〔commonFunction〕
+length(items 配列)  →  real 要素数  〔operations〕
+LoadCommonDataAreaA1(area string)  →  boolean 読込成功ならtrue。読込や復元の失敗ならfalse。  〔stgControlFunction〕
+LoadCommonDataAreaA2(area string, path string)  →  boolean 読込成功ならtrue。読込や復元の失敗ならfalse。  〔stgControlFunction〕
+LoadCommonDataAreaFromReplayFile(area string)  →  boolean 復元時true、記録がなければfalse。  〔stgFunction〕
+LoadEnemyShotData(path string)  →  boolean 読み込み処理の成否。  〔stgFunction〕
+LoadItemData(path string)  →  boolean 読み込み処理の成否。  〔stgFunction〕
+LoadPlayerShotData(path string)  →  boolean 読み込み処理の成否。  〔stgPlayerFunction〕
+LoadReplayList()  →  返却なし  〔stgControlFunction〕
+LoadScript(path string)  →  real 子スクリプトID  〔commonFunction〕
+LoadScriptInThread(path string)  →  real 子スクリプトID  〔commonFunction〕
+LoadSound(path string)  →  boolean 登録済みまたは読込成功ならtrue、取得失敗ならfalse。  〔dxFunction〕
+LoadTexture(path string)  →  boolean 描画用テクスチャを取得できればtrue。  〔dxFunction〕
+LoadTextureInLoadThread(path string)  →  boolean 登録済みまたは依頼成功ならtrue。  〔dxFunction〕
+log(x real)  →  real 底が e の対数  〔commonFunction〕
+log10(x real)  →  real 底が10の対数  〔commonFunction〕
+max(a real, b real)  →  real 大きい方の値  〔commonFunction〕
+min(a real, b real)  →  real 小さい方の値  〔commonFunction〕
+modc(x real, y real)  →  real 剰余  〔operations〕
+NotifyEvent(id real, type real, item 任意)  →  任意 イベント処理結果  〔commonFunction〕
+NotifyEventAll(type real, item 任意)  →  返却なし  〔commonFunction〕
+Obj_Delete(id real)  →  返却なし  〔dxFunction〕
+Obj_DeleteValue(id real, key string)  →  返却なし  〔dxFunction〕
+Obj_GetRenderPriority(id real)  →  real 0～1の優先度。  〔dxFunction〕
+Obj_GetRenderPriorityI(id real)  →  real 0始まりの描画区分番号。区分がなければ−1。  〔dxFunction〕
+Obj_GetType(id real)  →  real オブジェクト種別。無効なら−1。  〔dxFunction〕
+Obj_GetValue(id real, key string)  →  任意 保存値。対象や値がなければ値なし。  〔dxFunction〕
+Obj_GetValueD(id real, key string, fallback 任意)  →  任意 保存値。キーまたは対象がなければ既定値。  〔dxFunction〕
+Obj_IsDeleted(id real)  →  boolean 参照できなければtrue。  〔dxFunction〕
+Obj_IsValueExists(id real, key string)  →  boolean 登録済みならtrue。対象無効なら値なし。  〔dxFunction〕
+Obj_IsVisible(id real)  →  boolean 表示が有効ならtrue、無効な対象ならfalse。  〔dxFunction〕
+Obj_SetRenderPriority(id real, priority real)  →  返却なし  〔dxFunction〕
+Obj_SetRenderPriorityI(id real, index real)  →  返却なし  〔dxFunction〕
+Obj_SetValue(id real, key string, item 任意)  →  返却なし  〔dxFunction〕
+Obj_SetVisible(id real, visible boolean)  →  返却なし  〔dxFunction〕
+ObjCol_GetIntersectedCount(id real)  →  real 件数。対象無効なら0。  〔stgFunction〕
+ObjCol_GetListOfIntersectedEnemyID(id real)  →  real配列 敵ID一覧。有効な対象で該当なしなら空配列。  〔stgFunction〕
+ObjCol_IsIntersected(id real)  →  boolean 衝突していればtrue。対象が無効なら値なし。  〔stgFunction〕
+ObjCrLaser_SetTipDecrement(id real, ratio real)  →  返却なし  〔stgFunction〕
+ObjEnemy_AddIntersectionCircleA(id real, x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+ObjEnemy_AddLife(id real, delta real)  →  返却なし  〔stgFunction〕
+ObjEnemy_Create(kind real)  →  real 敵ID。未対応の種類や通常敵の登録失敗なら−1。  〔stgFunction〕
+ObjEnemy_GetInfo(id real, info real)  →  real INFO_LIFE は体力、INFO_DAMAGE_RATE_SHOT と INFO_DAMAGE_RATE_SPELL は被ダメージ率（%）、INFO_SHOT_HIT_COUNT は自機弾の命中数。  〔stgFunction〕
+ObjEnemy_Regist(id real)  →  返却なし  〔stgFunction〕
+ObjEnemy_SetDamageRate(id real, shot real, spell real)  →  返却なし  〔stgFunction〕
+ObjEnemy_SetIntersectionCircleToPlayer(id real, x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+ObjEnemy_SetIntersectionCircleToShot(id real, x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+ObjEnemy_SetLife(id real, life real)  →  返却なし  〔stgFunction〕
+ObjEnemyBossScene_Add(id real, step real, path string)  →  返却なし  〔stgFunction〕
+ObjEnemyBossScene_Create()  →  real ボスシーンID。失敗なら−1。  〔stgFunction〕
+ObjEnemyBossScene_GetInfo(id real, info real)  →  上記はreal。INFO_IS_SPELL、INFO_IS_LAST_SPELL、INFO_IS_DURABLE_SPELL は各スペル種別、INFO_IS_LAST_STEP は後続段階なしで現在段階の総体力が0かを返すboolean。INFO_ACTIVE_STEP_LIFE_RATE_LIST は最大体力の累積比率のreal配列。  〔stgFunction〕
+ObjEnemyBossScene_LoadInThread(id real)  →  返却なし  〔stgFunction〕
+ObjEnemyBossScene_Regist(id real)  →  返却なし  〔stgFunction〕
+ObjEnemyBossScene_SetSpellTimer(id real, frames real [フレーム])  →  返却なし  〔stgFunction〕
+ObjEnemyBossScene_StartSpell(id real)  →  返却なし  〔stgFunction〕
+ObjFile_Create(kind real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔dxFunction〕
+ObjFile_GetSize(id real)  →  real バイト数。無効または未オープンなら0。  〔dxFunction〕
+ObjFile_Open(id real, path string)  →  boolean 成功ならtrue。対象無効や失敗ならfalse。  〔dxFunction〕
+ObjFile_OpenNW(id real, path string)  →  boolean 成功ならtrue。対象無効、バイナリ、作成失敗ならfalse。  〔dxFunction〕
+ObjFile_Store(id real)  →  real 成功なら1、失敗やバイナリなら0。無効な対象ではbooleanのfalse。  〔dxFunction〕
+ObjFileB_GetPointer(id real)  →  real 先頭からのバイト数。対象無効なら−1。  〔dxFunction〕
+ObjFileB_ReadBoolean(id real)  →  boolean 0はfalse、1はtrue。対象無効ならrealの−1。  〔dxFunction〕
+ObjFileB_ReadByte(id real)  →  real 符号付き8ビット整数（標準のWindowsビルド）。対象無効ならrealの−1。  〔dxFunction〕
+ObjFileB_ReadDouble(id real)  →  real 倍精度浮動小数点数。対象無効ならrealの−1。  〔dxFunction〕
+ObjFileB_ReadFloat(id real)  →  real 単精度浮動小数点数。対象無効ならrealの−1。  〔dxFunction〕
+ObjFileB_ReadInteger(id real)  →  real 符号付き32ビット整数。対象無効ならrealの−1。  〔dxFunction〕
+ObjFileB_ReadLong(id real)  →  real 符号付き64ビット整数。対象無効ならrealの−1。  〔dxFunction〕
+ObjFileB_ReadShort(id real)  →  real 符号付き16ビット整数。対象無効ならrealの0。  〔dxFunction〕
+ObjFileB_ReadString(id real, size real [バイト])  →  string 復元結果。無効な対象、0バイト、未対応の文字コードなら空文字列。  〔dxFunction〕
+ObjFileB_Seek(id real, offset real [バイト])  →  返却なし  〔dxFunction〕
+ObjFileB_SetByteOrder(id real, order real)  →  返却なし  〔dxFunction〕
+ObjFileB_SetCharacterCode(id real, code real)  →  返却なし  〔dxFunction〕
+ObjFileT_AddLine(id real, text string)  →  返却なし  〔dxFunction〕
+ObjFileT_ClearLine(id real)  →  返却なし  〔dxFunction〕
+ObjFileT_GetLineCount(id real)  →  real 行数。  〔dxFunction〕
+ObjFileT_GetLineText(id real, line real)  →  string 行の内容。無効な対象や範囲外は空文字列。  〔dxFunction〕
+ObjFileT_SplitLineText(id real, line real, delimiters string)  →  string配列 分割結果。範囲外の行は空配列。  〔dxFunction〕
+ObjItem_Create(kind real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+ObjItem_GetInfo(id real, info real)  →  real 得点。存在しない対象の得点は0。  〔stgFunction〕
+ObjItem_Regist(id real)  →  返却なし  〔stgFunction〕
+ObjItem_SetAutoCollectEnable(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjItem_SetDefinedMovePatternA1(id real, kind real)  →  返却なし  〔stgFunction〕
+ObjItem_SetItemID(id real, image real)  →  返却なし  〔stgFunction〕
+ObjItem_SetRenderScoreEnable(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjLaser_GetIntersectionWidth(id real)  →  real 当たり判定幅（px）。対象無効なら0。  〔stgFunction〕
+ObjLaser_GetLength(id real)  →  real レーザーの長さ（px）。対象無効なら0。  〔stgFunction〕
+ObjLaser_GetRenderWidth(id real)  →  real 描画幅（px）。対象無効なら0。  〔stgFunction〕
+ObjLaser_SetGrazeInvalidFrame(id real, frames real [フレーム])  →  返却なし  〔stgFunction〕
+ObjLaser_SetIntersectionWidth(id real, width real [px])  →  返却なし  〔stgFunction〕
+ObjLaser_SetInvalidLength(id real, start real [px], end real [px])  →  返却なし  〔stgFunction〕
+ObjLaser_SetItemDistance(id real, distance real [px])  →  返却なし  〔stgFunction〕
+ObjLaser_SetLength(id real, length real [px])  →  返却なし  〔stgFunction〕
+ObjLaser_SetRenderWidth(id real, width real [px])  →  返却なし  〔stgFunction〕
+ObjMesh_Create()  →  real オブジェクトID。登録失敗時は−1。  〔dxFunction〕
+ObjMesh_GetPath(id real)  →  string ファイルパス。無効または未読込なら空文字列。  〔dxFunction〕
+ObjMesh_Load(id real, path string)  →  boolean 成功ならtrue、未対応の拡張子や失敗ならfalse。対象無効なら値なし。  〔dxFunction〕
+ObjMesh_SetAlpha(id real, alpha real)  →  返却なし  〔dxFunction〕
+ObjMesh_SetAnimation(id real, animation string, time real)  →  返却なし  〔dxFunction〕
+ObjMesh_SetColor(id real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjMesh_SetCoordinate2D(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjMove_AddPatternA1(id real, frames real [フレーム], speed real [px/フレーム], angle real [度])  →  返却なし  〔stgFunction〕
+ObjMove_AddPatternA2(id real, frames real [フレーム], speed real [px/フレーム], angle real [度], accel real [px/フレーム²], omega real [度/フレーム], limit real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_AddPatternA3(id real, frames real [フレーム], speed real [px/フレーム], angle real [度], accel real [px/フレーム²], omega real [度/フレーム], limit real [px/フレーム], graphic real)  →  返却なし  〔stgFunction〕
+ObjMove_AddPatternA4(id real, frames real [フレーム], speed real [px/フレーム], angle real [度], accel real [px/フレーム²], omega real [度/フレーム], limit real [px/フレーム], relative real, graphic real)  →  返却なし  〔stgFunction〕
+ObjMove_AddPatternB1(id real, frames real [フレーム], vx real [px/フレーム], vy real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_AddPatternB2(id real, frames real [フレーム], vx real [px/フレーム], vy real [px/フレーム], ax real [px/フレーム²], ay real [px/フレーム²], limitX real [px/フレーム], limitY real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_AddPatternB3(id real, frames real [フレーム], vx real [px/フレーム], vy real [px/フレーム], ax real [px/フレーム²], ay real [px/フレーム²], limitX real [px/フレーム], limitY real [px/フレーム], graphic real)  →  返却なし  〔stgFunction〕
+ObjMove_GetAngle(id real)  →  real 進行方向（度）。対象が無効なら0。  〔stgFunction〕
+ObjMove_GetSpeed(id real)  →  real 速度（px/フレーム）。対象が無効なら0。  〔stgFunction〕
+ObjMove_GetX(id real)  →  real X座標（px）。対象が無効なら0。  〔stgFunction〕
+ObjMove_GetY(id real)  →  real Y座標（px）。対象が無効なら0。  〔stgFunction〕
+ObjMove_SetAcceleration(id real, accel real [px/フレーム²])  →  返却なし  〔stgFunction〕
+ObjMove_SetAngle(id real, angle real [度])  →  返却なし  〔stgFunction〕
+ObjMove_SetAngularVelocity(id real, omega real [度/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_SetDestAtFrame(id real, x real [px], y real [px], frames real [フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_SetDestAtSpeed(id real, x real [px], y real [px], speed real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_SetDestAtWeight(id real, x real [px], y real [px], weight real, limit real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_SetMaxSpeed(id real, limit real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_SetPosition(id real, x real [px], y real [px])  →  返却なし  〔stgFunction〕
+ObjMove_SetSpeed(id real, speed real [px/フレーム])  →  返却なし  〔stgFunction〕
+ObjMove_SetX(id real, x real [px])  →  返却なし  〔stgFunction〕
+ObjMove_SetY(id real, y real [px])  →  返却なし  〔stgFunction〕
+ObjPlayer_AddIntersectionCircleA1(id real, x real [px], y real [px], hit real [px], graze real [px])  →  返却なし  〔stgFunction〕
+ObjPlayer_AddIntersectionCircleA2(id real, x real [px], y real [px], graze real [px])  →  返却なし  〔stgFunction〕
+ObjPlayer_ClearIntersection(id real)  →  返却なし  〔stgFunction〕
+ObjPrim_Create(kind real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔dxFunction〕
+ObjPrim_GetVertexCount(id real)  →  real 頂点の個数。  〔dxFunction〕
+ObjPrim_GetVertexPosition(id real, index real)  →  real配列 [X, Y, Z]。2DではZは0。  〔dxFunction〕
+ObjPrim_SetPrimitiveType(id real, kind real)  →  返却なし  〔dxFunction〕
+ObjPrim_SetTexture(id real, path string)  →  返却なし  〔dxFunction〕
+ObjPrim_SetVertexAlpha(id real, index real, alpha real)  →  返却なし  〔dxFunction〕
+ObjPrim_SetVertexColor(id real, index real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjPrim_SetVertexCount(id real, count real)  →  返却なし  〔dxFunction〕
+ObjPrim_SetVertexPosition(id real, index real, x real, y real, z real)  →  返却なし  〔dxFunction〕
+ObjPrim_SetVertexUV(id real, index real, u real, v real)  →  返却なし  〔dxFunction〕
+ObjPrim_SetVertexUVT(id real, index real, x real [px], y real [px])  →  返却なし  〔dxFunction〕
+ObjRender_GetAngleX(id real)  →  real X軸の回転角（度）。  〔dxFunction〕
+ObjRender_GetAngleY(id real)  →  real Y軸の回転角（度）。  〔dxFunction〕
+ObjRender_GetAngleZ(id real)  →  real Z軸の回転角（度）。  〔dxFunction〕
+ObjRender_GetBlendType(id real)  →  real ブレンド方式の番号。  〔dxFunction〕
+ObjRender_GetScaleX(id real)  →  real X軸の拡大率（1が等倍）。  〔dxFunction〕
+ObjRender_GetScaleY(id real)  →  real Y軸の拡大率（1が等倍）。  〔dxFunction〕
+ObjRender_GetScaleZ(id real)  →  real Z軸の拡大率（1が等倍）。  〔dxFunction〕
+ObjRender_GetX(id real)  →  real X軸の座標（2Dはpx、3Dは空間座標）。  〔dxFunction〕
+ObjRender_GetY(id real)  →  real Y軸の座標（2Dはpx、3Dは空間座標）。  〔dxFunction〕
+ObjRender_GetZ(id real)  →  real Z軸の座標（2Dはpx、3Dは空間座標）。  〔dxFunction〕
+ObjRender_SetAlpha(id real, alpha real)  →  返却なし  〔dxFunction〕
+ObjRender_SetAngleX(id real, x real [度])  →  返却なし  〔dxFunction〕
+ObjRender_SetAngleXYZ(id real, x real [度], y real [度], z real [度])  →  返却なし  〔dxFunction〕
+ObjRender_SetAngleY(id real, y real [度])  →  返却なし  〔dxFunction〕
+ObjRender_SetAngleZ(id real, z real [度])  →  返却なし  〔dxFunction〕
+ObjRender_SetBlendType(id real, blend real)  →  返却なし  〔dxFunction〕
+ObjRender_SetColor(id real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjRender_SetColorHSV(id real, hue real [度], saturation real, value real)  →  返却なし  〔dxFunction〕
+ObjRender_SetCullingMode(id real, mode boolean)  →  返却なし  〔dxFunction〕
+ObjRender_SetFogEnable(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjRender_SetPermitCamera(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjRender_SetPosition(id real, x real, y real, z real)  →  返却なし  〔dxFunction〕
+ObjRender_SetRalativeObject(id real, parent real, bone string)  →  返却なし  〔dxFunction〕
+ObjRender_SetScaleX(id real, x real)  →  返却なし  〔dxFunction〕
+ObjRender_SetScaleXYZ(id real, x real, y real, z real)  →  返却なし  〔dxFunction〕
+ObjRender_SetScaleY(id real, y real)  →  返却なし  〔dxFunction〕
+ObjRender_SetScaleZ(id real, z real)  →  返却なし  〔dxFunction〕
+ObjRender_SetX(id real, x real)  →  返却なし  〔dxFunction〕
+ObjRender_SetY(id real, y real)  →  返却なし  〔dxFunction〕
+ObjRender_SetZ(id real, z real)  →  返却なし  〔dxFunction〕
+ObjRender_SetZTest(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjRender_SetZWrite(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjShader_Create()  →  real オブジェクトID。失敗時は−1。  〔dxFunction〕
+ObjShader_ResetShader(id real)  →  返却なし  〔dxFunction〕
+ObjShader_SetFloat(id real, name string, number real)  →  返却なし  〔dxFunction〕
+ObjShader_SetFloatArray(id real, name string, numbers real配列)  →  返却なし  〔dxFunction〕
+ObjShader_SetMatrix(id real, name string, matrix real配列)  →  返却なし  〔dxFunction〕
+ObjShader_SetMatrixArray(id real, name string, matrices real二次元配列)  →  返却なし  〔dxFunction〕
+ObjShader_SetShaderF(id real, path string)  →  boolean 成功ならtrue。対象無効ならfalse。  〔dxFunction〕
+ObjShader_SetShaderO(dest real, src real)  →  boolean 成功ならtrue。  〔dxFunction〕
+ObjShader_SetTechnique(id real, technique string)  →  返却なし  〔dxFunction〕
+ObjShader_SetTexture(id real, name string, path string)  →  返却なし  〔dxFunction〕
+ObjShader_SetVector(id real, name string, x real, y real, z real, w real)  →  返却なし  〔dxFunction〕
+ObjShot_AddShotA1(parent real, child real, frame real [フレーム])  →  返却なし  〔stgFunction〕
+ObjShot_AddShotA2(parent real, child real, frame real [フレーム], radius real [px], angle real [度])  →  返却なし  〔stgFunction〕
+ObjShot_Create(kind real)  →  real 生成したオブジェクトID。整数変換または登録に失敗すると−1。  〔stgFunction〕
+ObjShot_FadeDelete(id real)  →  返却なし  〔stgFunction〕
+ObjShot_GetDamage(id real)  →  real 攻撃力。  〔stgFunction〕
+ObjShot_GetDelay(id real)  →  real 遅延の残りフレーム数。  〔stgFunction〕
+ObjShot_GetImageID(id real)  →  real 弾画像ID。  〔stgFunction〕
+ObjShot_GetPenetration(id real)  →  real 貫通力（耐久値）。  〔stgFunction〕
+ObjShot_IsSpellResist(id real)  →  boolean 16777216ならtrue、異なればfalse。  〔stgFunction〕
+ObjShot_Regist(id real)  →  返却なし  〔stgFunction〕
+ObjShot_SetAutoDelete(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjShot_SetDamage(id real, damage real)  →  返却なし  〔stgFunction〕
+ObjShot_SetDelay(id real, delay real [フレーム])  →  返却なし  〔stgFunction〕
+ObjShot_SetDeleteFrame(id real, frames real [フレーム])  →  返却なし  〔stgFunction〕
+ObjShot_SetEraseShot(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjShot_SetGraphic(id real, graphic real)  →  返却なし  〔stgFunction〕
+ObjShot_SetIntersectionCircleA1(id real, radius real [px])  →  返却なし  〔stgFunction〕
+ObjShot_SetIntersectionCircleA2(id real, x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+ObjShot_SetIntersectionEnable(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjShot_SetIntersectionLine(id real, x1 real [px], y1 real [px], x2 real [px], y2 real [px], width real [px])  →  返却なし  〔stgFunction〕
+ObjShot_SetItemChange(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjShot_SetPenetration(id real, life real)  →  返却なし  〔stgFunction〕
+ObjShot_SetSourceBlendType(id real, blend real)  →  返却なし  〔stgFunction〕
+ObjShot_SetSpellFactor(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjShot_SetSpellResist(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjShot_ToItem(id real)  →  返却なし  〔stgFunction〕
+ObjSound_Create()  →  real オブジェクトID。登録失敗時は−1。  〔dxFunction〕
+ObjSound_GetVolumeRate(id real)  →  real 音量（0～100）。未読込なら0。  〔dxFunction〕
+ObjSound_IsPlaying(id real)  →  boolean 再生中ならtrue、未読込ならfalse。  〔dxFunction〕
+ObjSound_Load(id real, path string)  →  boolean 読込処理の成否。対象無効なら値なし。  〔dxFunction〕
+ObjSound_Play(id real)  →  返却なし  〔dxFunction〕
+ObjSound_SetFade(id real, delta real)  →  返却なし  〔dxFunction〕
+ObjSound_SetLoopEnable(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjSound_SetLoopSampleCount(id real, start real, end real)  →  返却なし  〔dxFunction〕
+ObjSound_SetLoopTime(id real, start real [秒], end real [秒])  →  返却なし  〔dxFunction〕
+ObjSound_SetPanRate(id real, pan real)  →  返却なし  〔dxFunction〕
+ObjSound_SetRestartEnable(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjSound_SetSoundDivision(id real, division real)  →  返却なし  〔dxFunction〕
+ObjSound_SetVolumeRate(id real, volume real)  →  返却なし  〔dxFunction〕
+ObjSound_Stop(id real)  →  返却なし  〔dxFunction〕
+ObjSpell_Create()  →  real 作成したID。失敗時は−1。  〔stgPlayerFunction〕
+ObjSpell_Regist(id real)  →  返却なし  〔stgPlayerFunction〕
+ObjSpell_SetDamage(id real, damage real)  →  返却なし  〔stgPlayerFunction〕
+ObjSpell_SetEraseShot(id real, enabled boolean)  →  返却なし  〔stgPlayerFunction〕
+ObjSpell_SetIntersectionCircle(id real, x real [px], y real [px], radius real [px])  →  返却なし  〔stgPlayerFunction〕
+ObjSpell_SetIntersectionLine(id real, x1 real [px], y1 real [px], x2 real [px], y2 real [px], width real [px])  →  返却なし  〔stgPlayerFunction〕
+ObjSpell_SetPenetration(id real, life real)  →  返却なし  〔stgPlayerFunction〕
+ObjSprite2D_SetDestCenter(id real)  →  返却なし  〔dxFunction〕
+ObjSprite2D_SetDestRect(id real, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+ObjSprite2D_SetSourceRect(id real, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+ObjSprite3D_SetBillboard(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjSprite3D_SetDestRect(id real, left real, top real, right real, bottom real)  →  返却なし  〔dxFunction〕
+ObjSprite3D_SetSourceDestRect(id real, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+ObjSprite3D_SetSourceRect(id real, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+ObjSpriteList2D_AddVertex(id real)  →  返却なし  〔dxFunction〕
+ObjSpriteList2D_ClearVertexCount(id real)  →  返却なし  〔dxFunction〕
+ObjSpriteList2D_CloseVertex(id real)  →  返却なし  〔dxFunction〕
+ObjSpriteList2D_SetDestCenter(id real)  →  返却なし  〔dxFunction〕
+ObjSpriteList2D_SetDestRect(id real, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+ObjSpriteList2D_SetSourceRect(id real, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+ObjStLaser_GetAngle(id real)  →  real 照射角（度）。対象無効なら0。  〔stgFunction〕
+ObjStLaser_SetAngle(id real, angle real [度])  →  返却なし  〔stgFunction〕
+ObjStLaser_SetSource(id real, enabled boolean)  →  返却なし  〔stgFunction〕
+ObjText_Create()  →  real オブジェクトID。登録失敗時は−1。  〔dxFunction〕
+ObjText_GetTextLength(id real)  →  real 半角換算の長さ。対象が無効なら値なし。  〔dxFunction〕
+ObjText_GetTextLengthCU(id real)  →  real 全行の合計。対象が無効なら値なし。  〔dxFunction〕
+ObjText_GetTextLengthCUL(id real)  →  real配列 行ごとの個数。対象が無効なら値なし。  〔dxFunction〕
+ObjText_GetTotalHeight(id real)  →  real 高さ（px）。対象が無効なら値なし。  〔dxFunction〕
+ObjText_GetTotalWidth(id real)  →  real 幅（px）。対象が無効なら値なし。  〔dxFunction〕
+ObjText_SetAutoTransCenter(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjText_SetFontBold(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjText_SetFontBorderColor(id real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjText_SetFontBorderType(id real, amount real)  →  返却なし  〔dxFunction〕
+ObjText_SetFontBorderWidth(id real, amount real [px])  →  返却なし  〔dxFunction〕
+ObjText_SetFontColorBottom(id real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjText_SetFontColorTop(id real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjText_SetFontSize(id real, amount real)  →  返却なし  〔dxFunction〕
+ObjText_SetFontType(id real, name string)  →  返却なし  〔dxFunction〕
+ObjText_SetHorizontalAlignment(id real, amount real)  →  返却なし  〔dxFunction〕
+ObjText_SetLinePitch(id real, amount real [px])  →  返却なし  〔dxFunction〕
+ObjText_SetMaxHeight(id real, amount real [px])  →  返却なし  〔dxFunction〕
+ObjText_SetMaxWidth(id real, amount real [px])  →  返却なし  〔dxFunction〕
+ObjText_SetSidePitch(id real, amount real [px])  →  返却なし  〔dxFunction〕
+ObjText_SetSyntacticAnalysis(id real, enabled boolean)  →  返却なし  〔dxFunction〕
+ObjText_SetText(id real, text string)  →  返却なし  〔dxFunction〕
+ObjText_SetTransCenter(id real, x real [px], y real [px])  →  返却なし  〔dxFunction〕
+ObjText_SetVertexColor(id real, alpha real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+ObjTrajectory3D_SetAlphaVariation(id real, diff real)  →  返却なし  〔dxFunction〕
+ObjTrajectory3D_SetComplementCount(id real, count real)  →  返却なし  〔dxFunction〕
+ObjTrajectory3D_SetInitialPoint(id real, x1 real, y1 real, z1 real, x2 real, y2 real, z2 real)  →  返却なし  〔dxFunction〕
+PauseStageScene(pause boolean)  →  返却なし  〔stgPackageFunction〕
+PlayBGM(path string, start real [秒], end real [秒])  →  返却なし  〔dxFunction〕
+PlaySE(path string)  →  返却なし  〔dxFunction〕
+RaiseError(message string)  →  返却なし  〔commonFunction〕
+rand(min real, max real)  →  real 両端を含み得る乱数  〔commonFunction〕
+ReloadEnemyShotData(path string)  →  boolean 読み込み処理の成否。  〔stgFunction〕
+ReloadItemData(path string)  →  boolean 読み込み処理の成否。  〔stgFunction〕
+ReloadPlayerShotData(path string)  →  boolean 読み込み処理の成否。  〔stgPlayerFunction〕
+RemoveSound(path string)  →  返却なし  〔dxFunction〕
+RemoveTexture(path string)  →  返却なし  〔dxFunction〕
+RenderToTextureA1(name string, low real, high real, clear boolean)  →  返却なし  〔stgControlFunction〕
+RenderToTextureB1(name string, id real, clear boolean)  →  返却なし  〔stgControlFunction〕
+Reset2DCamera()  →  返却なし  〔dxFunction〕
+ResetShader(low real, high real)  →  返却なし  〔dxFunction〕
+ResetShaderI(low real, high real)  →  返却なし  〔dxFunction〕
+round(x real)  →  real 最寄りの整数  〔operations〕
+rtoa(x real)  →  string 数値の表記  〔commonFunction〕
+rtos(format string, x real)  →  string 固定小数点表記  〔commonFunction〕
+SaveCommonDataAreaA1(area string)  →  boolean 保存に成功すればtrue。領域がないか保存失敗ならfalse。  〔stgControlFunction〕
+SaveCommonDataAreaA2(area string, path string)  →  boolean 保存に成功すればtrue。領域がないか保存失敗ならfalse。  〔stgControlFunction〕
+SaveCommonDataAreaToReplayFile(area string)  →  boolean 登録時true、領域不在ならfalse。  〔stgFunction〕
+SaveRenderedTextureA1(name string, path string)  →  返却なし  〔dxFunction〕
+SaveRenderedTextureA2(name string, path string, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔dxFunction〕
+SaveReplay(index real, name string)  →  boolean 保存処理の成否。  〔stgControlFunction〕
+SaveSnapShotA1(path string)  →  返却なし  〔stgControlFunction〕
+SaveSnapShotA2(path string, left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔stgControlFunction〕
+Set2DCameraAngleZ(amount real [度])  →  返却なし  〔dxFunction〕
+Set2DCameraFocusX(amount real [px])  →  返却なし  〔dxFunction〕
+Set2DCameraFocusY(amount real [px])  →  返却なし  〔dxFunction〕
+Set2DCameraRatio(amount real)  →  返却なし  〔dxFunction〕
+Set2DCameraRatioX(amount real)  →  返却なし  〔dxFunction〕
+Set2DCameraRatioY(amount real)  →  返却なし  〔dxFunction〕
+SetAreaCommonData(area string, key string, item 任意)  →  返却なし  〔commonFunction〕
+SetAutoDeleteObject(enabled boolean)  →  返却なし  〔commonFunction〕
+SetCameraAzimuthAngle(amount real [度])  →  返却なし  〔dxFunction〕
+SetCameraElevationAngle(amount real [度])  →  返却なし  〔dxFunction〕
+SetCameraFocusX(amount real)  →  返却なし  〔dxFunction〕
+SetCameraFocusXYZ(x real, y real, z real)  →  返却なし  〔dxFunction〕
+SetCameraFocusY(amount real)  →  返却なし  〔dxFunction〕
+SetCameraFocusZ(amount real)  →  返却なし  〔dxFunction〕
+SetCameraPerspectiveClip(near real, far real)  →  返却なし  〔dxFunction〕
+SetCameraPitch(amount real [度])  →  返却なし  〔dxFunction〕
+SetCameraRadius(amount real)  →  返却なし  〔dxFunction〕
+SetCameraRoll(amount real [度])  →  返却なし  〔dxFunction〕
+SetCameraYaw(amount real [度])  →  返却なし  〔dxFunction〕
+SetCommonData(key string, item 任意)  →  返却なし  〔commonFunction〕
+SetDefaultBonusItemEnable(enabled boolean)  →  返却なし  〔stgFunction〕
+SetDefaultCommonDataArea(area string)  →  返却なし  〔commonFunction〕
+SetEndSceneScriptPath(path string)  →  返却なし  〔stgControlFunction〕
+SetEventValue(name string, item real・boolean・string)  →  返却なし  〔eventFunction〕
+SetFogEnable(enabled boolean)  →  返却なし  〔dxFunction〕
+SetFogParam(start real, end real, red real, green real, blue real)  →  返却なし  〔dxFunction〕
+SetForbidPlayerShot(forbid boolean)  →  返却なし  〔stgFunction〕
+SetForbidPlayerSpell(forbid boolean)  →  返却なし  〔stgFunction〕
+SetInvalidRenderPriorityA1(low real, high real)  →  返却なし  〔stgControlFunction〕
+SetItemRenderPriorityI(priority real)  →  返却なし  〔stgFunction〕
+SetPauseScriptPath(path string)  →  返却なし  〔stgControlFunction〕
+SetPlayerAutoItemCollectLine(y real [px])  →  返却なし  〔stgFunction〕
+SetPlayerClip(left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔stgFunction〕
+SetPlayerDownStateFrame(frames real [フレーム])  →  返却なし  〔stgFunction〕
+SetPlayerInvincibilityFrame(frames real [フレーム])  →  返却なし  〔stgFunction〕
+SetPlayerLife(amount real)  →  返却なし  〔stgFunction〕
+SetPlayerPower(amount real)  →  返却なし  〔stgFunction〕
+SetPlayerRebirthFrame(frames real [フレーム])  →  返却なし  〔stgFunction〕
+SetPlayerRebirthLossFrame(frames real [フレーム])  →  返却なし  〔stgFunction〕
+SetPlayerSpeed(fast real [px/フレーム], slow real [px/フレーム])  →  返却なし  〔stgFunction〕
+SetPlayerSpell(amount real)  →  返却なし  〔stgFunction〕
+SetRenderTarget(name string)  →  返却なし  〔dxFunction〕
+SetReplayInfo(info real, text string)  →  返却なし  〔stgControlFunction〕
+SetReplaySaveSceneScriptPath(path string)  →  返却なし  〔stgControlFunction〕
+SetReplayUserData(key string, item 任意)  →  返却なし  〔stgControlFunction〕
+SetScriptArgument(id real, index real, item 任意)  →  返却なし  〔commonFunction〕
+SetScriptResult(result 任意)  →  返却なし  〔commonFunction〕
+SetShader(id real, low real, high real)  →  返却なし  〔dxFunction〕
+SetShaderI(id real, low real, high real)  →  返却なし  〔dxFunction〕
+SetShotAutoDeleteClip(left real [px], top real [px], right real [px], bottom real [px])  →  返却なし  〔stgFunction〕
+SetShotDeleteEventEnable(event real, enabled boolean)  →  返却なし  〔stgShotFunction〕
+SetShotIntersectionCircle(x real [px], y real [px], radius real [px])  →  返却なし  〔stgFunction〕
+SetShotIntersectionLine(x1 real [px], y1 real [px], x2 real [px], y2 real [px], width real [px])  →  返却なし  〔stgFunction〕
+SetShotRenderPriorityI(priority real)  →  返却なし  〔stgFunction〕
+SetSkipModeKey(key real)  →  返却なし  〔stgControlFunction〕
+SetStageIndex(index real)  →  返却なし  〔stgPackageFunction〕
+SetStageMainScript(path string)  →  返却なし  〔stgPackageFunction〕
+SetStagePlayerScript(path string)  →  boolean 設定処理を終えるとtrue。  〔stgPackageFunction〕
+SetStageReplayFile(path string)  →  返却なし  〔stgPackageFunction〕
+SetStgFrame(left real [px], top real [px], right real [px], bottom real [px], minPriority real, maxPriority real)  →  返却なし  〔stgFunction〕
+SetVirtualKeyState(id real, state real)  →  返却なし  〔dxFunction〕
+sin(angle real [度])  →  real −1～1  〔commonFunction〕
+slice(items 配列, start real, end real)  →  配列 抜き出した部分  〔operations〕
+SplitString(text string, delimiters string)  →  string配列 空でない各部分  〔commonFunction〕
+StartItemScript(path string)  →  返却なし  〔stgFunction〕
+StartScript(id real)  →  返却なし  〔commonFunction〕
+StartShotScript(path string)  →  返却なし  〔stgFunction〕
+StartSlow(target 任意, fps real)  →  返却なし  〔stgFunction〕
+StartStageScene()  →  返却なし  〔stgPackageFunction〕
+StopSlow(target 任意)  →  返却なし  〔stgFunction〕
+StopSound(path string)  →  返却なし  〔dxFunction〕
+tan(angle real [度])  →  real 正接  〔commonFunction〕
+TerminateStageScene()  →  返却なし  〔stgPackageFunction〕
+ToString(x 任意)  →  string 変換結果  〔commonFunction〕
+TrimString(text string)  →  string 整形結果  〔commonFunction〕
+trunc(x real)  →  real 整数部  〔operations〕
+truncate(x real)  →  real 整数部  〔operations〕
+vtos(format string, item realまたはstring)  →  string 整形結果  〔commonFunction〕
+WriteLog(message string)  →  返却なし  〔commonFunction〕
+
+■ 定数　329 件
+
+ALIGNMENT_CENTER  〔dxFunction〕
+ALIGNMENT_LEFT  〔dxFunction〕
+ALIGNMENT_RIGHT  〔dxFunction〕
+BLEND_ADD_ARGB  〔dxFunction〕
+BLEND_ADD_RGB  〔dxFunction〕
+BLEND_ALPHA  〔dxFunction〕
+BLEND_INV_DESTRGB  〔dxFunction〕
+BLEND_MULTIPLY  〔dxFunction〕
+BLEND_NONE  〔dxFunction〕
+BLEND_SHADOW  〔dxFunction〕
+BLEND_SUBTRACT  〔dxFunction〕
+BORDER_FULL  〔dxFunction〕
+BORDER_NONE  〔dxFunction〕
+BORDER_SHADOW  〔dxFunction〕
+CODE_ACP  〔dxFunction〕
+CODE_UTF16BE  〔dxFunction〕
+CODE_UTF16LE  〔dxFunction〕
+CODE_UTF8  〔dxFunction〕
+CULL_CCW  〔dxFunction〕
+CULL_CW  〔dxFunction〕
+CULL_NONE  〔dxFunction〕
+ENDIAN_BIG  〔dxFunction〕
+ENDIAN_LITTLE  〔dxFunction〕
+EV_DELETE_SHOT_FADE  〔stgShotFunction〕
+EV_DELETE_SHOT_IMMEDIATE  〔stgShotFunction〕
+EV_DELETE_SHOT_TO_ITEM  〔stgItemFunction〕
+EV_DELETE_SHOT_TO_ITEM  〔stgShotFunction〕
+EV_END_BOSS_STEP  〔stgFunction〕
+EV_GAIN_SPELL  〔stgFunction〕
+EV_GET_ITEM  〔stgItemFunction〕
+EV_GET_ITEM  〔stgPlayerFunction〕
+EV_GRAZE  〔stgItemFunction〕
+EV_GRAZE  〔stgPlayerFunction〕
+EV_HIT  〔stgPlayerFunction〕
+EV_PAUSE_ENTER  〔stgFunction〕
+EV_PAUSE_LEAVE  〔stgFunction〕
+EV_PLAYER_REBIRTH  〔stgFunction〕
+EV_PLAYER_SHOOTDOWN  〔stgFunction〕
+EV_PLAYER_SPELL  〔stgFunction〕
+EV_REQUEST_IS_DURABLE_SPELL  〔stgFunction〕
+EV_REQUEST_IS_LAST_SPELL  〔stgFunction〕
+EV_REQUEST_IS_SPELL  〔stgFunction〕
+EV_REQUEST_LIFE  〔stgFunction〕
+EV_REQUEST_REPLAY_TARGET_COMMON_AREA  〔stgFunction〕
+EV_REQUEST_SPELL  〔stgPlayerFunction〕
+EV_REQUEST_SPELL_SCORE  〔stgFunction〕
+EV_REQUEST_TIMER  〔stgFunction〕
+EV_START_BOSS_SPELL  〔stgFunction〕
+EV_START_BOSS_STEP  〔stgFunction〕
+EV_TIMEOUT  〔stgFunction〕
+EV_USER  〔stgControlFunction〕
+EV_USER_COUNT  〔stgControlFunction〕
+EV_USER_PACKAGE  〔stgControlFunction〕
+EV_USER_PLAYER  〔stgControlFunction〕
+EV_USER_STAGE  〔stgControlFunction〕
+EV_USER_SYSTEM  〔stgControlFunction〕
+false  〔operations〕
+ID_INVALID  〔dxFunction〕
+ID_TRANSITION  〔eventFunction〕
+INFO_ACTIVE_STEP_LIFE_COUNT  〔stgFunction〕
+INFO_ACTIVE_STEP_LIFE_RATE_LIST  〔stgFunction〕
+INFO_ACTIVE_STEP_TOTAL_LIFE  〔stgFunction〕
+INFO_ACTIVE_STEP_TOTAL_MAX_LIFE  〔stgFunction〕
+INFO_BLEND  〔stgFunction〕
+INFO_COLLISION  〔stgFunction〕
+INFO_COLLISION_LIST  〔stgFunction〕
+INFO_CURRENT_LIFE  〔stgFunction〕
+INFO_CURRENT_LIFE_MAX  〔stgFunction〕
+INFO_DAMAGE_RATE_SHOT  〔stgFunction〕
+INFO_DAMAGE_RATE_SPELL  〔stgFunction〕
+INFO_DELAY_COLOR  〔stgFunction〕
+INFO_IS_DURABLE_SPELL  〔stgFunction〕
+INFO_IS_LAST_SPELL  〔stgFunction〕
+INFO_IS_LAST_STEP  〔stgFunction〕
+INFO_IS_SPELL  〔stgFunction〕
+INFO_ITEM_SCORE  〔stgFunction〕
+INFO_LIFE  〔stgFunction〕
+INFO_ORGTIMERF  〔stgFunction〕
+INFO_PLAYER_SHOOTDOWN_COUNT  〔stgFunction〕
+INFO_PLAYER_SPELL_COUNT  〔stgFunction〕
+INFO_RECT  〔stgFunction〕
+INFO_REMAIN_STEP_COUNT  〔stgFunction〕
+INFO_SCRIPT_ID  〔stgControlFunction〕
+INFO_SCRIPT_IMAGE  〔stgControlFunction〕
+INFO_SCRIPT_PATH  〔stgControlFunction〕
+INFO_SCRIPT_REPLAY_NAME  〔stgControlFunction〕
+INFO_SCRIPT_TEXT  〔stgControlFunction〕
+INFO_SCRIPT_TITLE  〔stgControlFunction〕
+INFO_SCRIPT_TYPE  〔stgControlFunction〕
+INFO_SHOT_HIT_COUNT  〔stgFunction〕
+INFO_SPELL_SCORE  〔stgFunction〕
+INFO_TIMER  〔stgFunction〕
+INFO_TIMERF  〔stgFunction〕
+ITEM_1UP  〔stgFunction〕
+ITEM_1UP_S  〔stgFunction〕
+ITEM_MOVE_DOWN  〔stgFunction〕
+ITEM_MOVE_TOPLAYER  〔stgFunction〕
+ITEM_POINT  〔stgFunction〕
+ITEM_POINT_S  〔stgFunction〕
+ITEM_POWER  〔stgFunction〕
+ITEM_POWER_S  〔stgFunction〕
+ITEM_SPELL  〔stgFunction〕
+ITEM_SPELL_S  〔stgFunction〕
+ITEM_USER  〔stgFunction〕
+KEY_0  〔dxFunction〕
+KEY_1  〔dxFunction〕
+KEY_2  〔dxFunction〕
+KEY_3  〔dxFunction〕
+KEY_4  〔dxFunction〕
+KEY_5  〔dxFunction〕
+KEY_6  〔dxFunction〕
+KEY_7  〔dxFunction〕
+KEY_8  〔dxFunction〕
+KEY_9  〔dxFunction〕
+KEY_A  〔dxFunction〕
+KEY_ADD  〔dxFunction〕
+KEY_APOSTROPHE  〔dxFunction〕
+KEY_APPS  〔dxFunction〕
+KEY_AT  〔dxFunction〕
+KEY_AX  〔dxFunction〕
+KEY_B  〔dxFunction〕
+KEY_BACK  〔dxFunction〕
+KEY_BACKSLASH  〔dxFunction〕
+KEY_C  〔dxFunction〕
+KEY_CAPITAL  〔dxFunction〕
+KEY_CIRCUMFLEX  〔dxFunction〕
+KEY_COLON  〔dxFunction〕
+KEY_COMMA  〔dxFunction〕
+KEY_CONVERT  〔dxFunction〕
+KEY_D  〔dxFunction〕
+KEY_DECIMAL  〔dxFunction〕
+KEY_DELETE  〔dxFunction〕
+KEY_DIVIDE  〔dxFunction〕
+KEY_DOWN  〔dxFunction〕
+KEY_E  〔dxFunction〕
+KEY_END  〔dxFunction〕
+KEY_EQUALS  〔dxFunction〕
+KEY_ESCAPE  〔dxFunction〕
+KEY_F  〔dxFunction〕
+KEY_F1  〔dxFunction〕
+KEY_F10  〔dxFunction〕
+KEY_F11  〔dxFunction〕
+KEY_F12  〔dxFunction〕
+KEY_F13  〔dxFunction〕
+KEY_F14  〔dxFunction〕
+KEY_F15  〔dxFunction〕
+KEY_F2  〔dxFunction〕
+KEY_F3  〔dxFunction〕
+KEY_F4  〔dxFunction〕
+KEY_F5  〔dxFunction〕
+KEY_F6  〔dxFunction〕
+KEY_F7  〔dxFunction〕
+KEY_F8  〔dxFunction〕
+KEY_F9  〔dxFunction〕
+KEY_FREE  〔dxFunction〕
+KEY_G  〔dxFunction〕
+KEY_GRAVE  〔dxFunction〕
+KEY_H  〔dxFunction〕
+KEY_HOLD  〔dxFunction〕
+KEY_HOME  〔dxFunction〕
+KEY_I  〔dxFunction〕
+KEY_INSERT  〔dxFunction〕
+KEY_INVALID  〔dnhFunction〕
+KEY_J  〔dxFunction〕
+KEY_K  〔dxFunction〕
+KEY_KANA  〔dxFunction〕
+KEY_KANJI  〔dxFunction〕
+KEY_L  〔dxFunction〕
+KEY_LBRACKET  〔dxFunction〕
+KEY_LCONTROL  〔dxFunction〕
+KEY_LEFT  〔dxFunction〕
+KEY_LMENU  〔dxFunction〕
+KEY_LSHIFT  〔dxFunction〕
+KEY_LWIN  〔dxFunction〕
+KEY_M  〔dxFunction〕
+KEY_MINUS  〔dxFunction〕
+KEY_MULTIPLY  〔dxFunction〕
+KEY_N  〔dxFunction〕
+KEY_NEXT  〔dxFunction〕
+KEY_NOCONVERT  〔dxFunction〕
+KEY_NUMLOCK  〔dxFunction〕
+KEY_NUMPAD0  〔dxFunction〕
+KEY_NUMPAD1  〔dxFunction〕
+KEY_NUMPAD2  〔dxFunction〕
+KEY_NUMPAD3  〔dxFunction〕
+KEY_NUMPAD4  〔dxFunction〕
+KEY_NUMPAD5  〔dxFunction〕
+KEY_NUMPAD6  〔dxFunction〕
+KEY_NUMPAD7  〔dxFunction〕
+KEY_NUMPAD8  〔dxFunction〕
+KEY_NUMPAD9  〔dxFunction〕
+KEY_NUMPADCOMMA  〔dxFunction〕
+KEY_NUMPADENTER  〔dxFunction〕
+KEY_NUMPADEQUALS  〔dxFunction〕
+KEY_O  〔dxFunction〕
+KEY_P  〔dxFunction〕
+KEY_PAUSE  〔dxFunction〕
+KEY_PERIOD  〔dxFunction〕
+KEY_POWER  〔dxFunction〕
+KEY_PRIOR  〔dxFunction〕
+KEY_PULL  〔dxFunction〕
+KEY_PUSH  〔dxFunction〕
+KEY_Q  〔dxFunction〕
+KEY_R  〔dxFunction〕
+KEY_RBRACKET  〔dxFunction〕
+KEY_RCONTROL  〔dxFunction〕
+KEY_RETURN  〔dxFunction〕
+KEY_RIGHT  〔dxFunction〕
+KEY_RMENU  〔dxFunction〕
+KEY_RSHIFT  〔dxFunction〕
+KEY_RWIN  〔dxFunction〕
+KEY_S  〔dxFunction〕
+KEY_SCROLL  〔dxFunction〕
+KEY_SEMICOLON  〔dxFunction〕
+KEY_SLASH  〔dxFunction〕
+KEY_SLEEP  〔dxFunction〕
+KEY_SPACE  〔dxFunction〕
+KEY_STOP  〔dxFunction〕
+KEY_SUBTRACT  〔dxFunction〕
+KEY_SYSRQ  〔dxFunction〕
+KEY_T  〔dxFunction〕
+KEY_TAB  〔dxFunction〕
+KEY_U  〔dxFunction〕
+KEY_UNDERLINE  〔dxFunction〕
+KEY_UNLABELED  〔dxFunction〕
+KEY_UP  〔dxFunction〕
+KEY_V  〔dxFunction〕
+KEY_W  〔dxFunction〕
+KEY_X  〔dxFunction〕
+KEY_Y  〔dxFunction〕
+KEY_YEN  〔dxFunction〕
+KEY_Z  〔dxFunction〕
+MOUSE_LEFT  〔dxFunction〕
+MOUSE_MIDDLE  〔dxFunction〕
+MOUSE_RIGHT  〔dxFunction〕
+NO_CHANGE  〔stgFunction〕
+NULL  〔commonFunction〕
+OBJ_CURVE_LASER  〔stgFunction〕
+OBJ_ENEMY  〔stgFunction〕
+OBJ_ENEMY_BOSS  〔stgFunction〕
+OBJ_ENEMY_BOSS_SCENE  〔stgFunction〕
+OBJ_FILE_BINARY  〔dxFunction〕
+OBJ_FILE_TEXT  〔dxFunction〕
+OBJ_ITEM  〔stgFunction〕
+OBJ_LOOSE_LASER  〔stgFunction〕
+OBJ_MESH  〔dxFunction〕
+OBJ_PLAYER  〔stgFunction〕
+OBJ_PRIMITIVE_2D  〔dxFunction〕
+OBJ_PRIMITIVE_3D  〔dxFunction〕
+OBJ_SHADER  〔dxFunction〕
+OBJ_SHOT  〔stgFunction〕
+OBJ_SOUND  〔dxFunction〕
+OBJ_SPELL  〔stgFunction〕
+OBJ_SPELL_MANAGE  〔stgFunction〕
+OBJ_SPRITE_2D  〔dxFunction〕
+OBJ_SPRITE_3D  〔dxFunction〕
+OBJ_SPRITE_LIST_2D  〔dxFunction〕
+OBJ_STRAIGHT_LASER  〔stgFunction〕
+OBJ_TEXT  〔dxFunction〕
+OBJ_TRAJECTORY_3D  〔dxFunction〕
+pi  〔operations〕
+PRIMITIVE_LINELIST  〔dxFunction〕
+PRIMITIVE_LINESTRIP  〔dxFunction〕
+PRIMITIVE_POINT_LIST  〔dxFunction〕
+PRIMITIVE_TRIANGLEFAN  〔dxFunction〕
+PRIMITIVE_TRIANGLELIST  〔dxFunction〕
+PRIMITIVE_TRIANGLESTRIP  〔dxFunction〕
+REPLAY_COMMENT  〔stgControlFunction〕
+REPLAY_DATE_TIME  〔stgControlFunction〕
+REPLAY_FILE_PATH  〔stgControlFunction〕
+REPLAY_FPS_AVERAGE  〔stgControlFunction〕
+REPLAY_INDEX_ACTIVE  〔stgControlFunction〕
+REPLAY_INDEX_DIGIT_MAX  〔stgControlFunction〕
+REPLAY_INDEX_DIGIT_MIN  〔stgControlFunction〕
+REPLAY_INDEX_USER  〔stgControlFunction〕
+REPLAY_PLAYER_NAME  〔stgControlFunction〕
+REPLAY_STAGE_INDEX_LIST  〔stgControlFunction〕
+REPLAY_STAGE_LAST_SCORE_LIST  〔stgControlFunction〕
+REPLAY_STAGE_START_SCORE_LIST  〔stgControlFunction〕
+REPLAY_TOTAL_SCORE  〔stgControlFunction〕
+REPLAY_USER_NAME  〔stgControlFunction〕
+RESULT_CANCEL  〔stgControlFunction〕
+RESULT_END  〔stgControlFunction〕
+RESULT_RETRY  〔stgControlFunction〕
+RESULT_SAVE_REPLAY  〔stgControlFunction〕
+SCREEN_HEIGHT  〔stgFunction〕
+SCREEN_WIDTH  〔stgFunction〕
+SOUND_BGM  〔dxFunction〕
+SOUND_SE  〔dxFunction〕
+SOUND_VOICE  〔dxFunction〕
+STAGE_RESULT_BREAK_OFF  〔stgPackageFunction〕
+STAGE_RESULT_CLEARED  〔stgPackageFunction〕
+STAGE_RESULT_PLAYER_DOWN  〔stgPackageFunction〕
+STAGE_STATE_FINISHED  〔stgPackageFunction〕
+STATE_DOWN  〔stgFunction〕
+STATE_END  〔stgFunction〕
+STATE_HIT  〔stgFunction〕
+STATE_NORMAL  〔stgFunction〕
+TARGET_ALL  〔stgFunction〕
+TARGET_ENEMY  〔stgFunction〕
+TARGET_PLAYER  〔stgFunction〕
+true  〔operations〕
+TYPE_ALL  〔stgFunction〕
+TYPE_CHILD  〔stgFunction〕
+TYPE_FADE  〔stgFunction〕
+TYPE_IMMEDIATE  〔stgFunction〕
+TYPE_ITEM  〔stgFunction〕
+TYPE_SCRIPT_ALL  〔stgControlFunction〕
+TYPE_SCRIPT_PACKAGE  〔stgControlFunction〕
+TYPE_SCRIPT_PLAYER  〔stgControlFunction〕
+TYPE_SCRIPT_PLURAL  〔stgControlFunction〕
+TYPE_SCRIPT_SINGLE  〔stgControlFunction〕
+TYPE_SCRIPT_STAGE  〔stgControlFunction〕
+TYPE_SHOT  〔stgFunction〕
+VK_BOMB  〔dnhFunction〕
+VK_CANCEL  〔dnhFunction〕
+VK_DOWN  〔dnhFunction〕
+VK_LEFT  〔dnhFunction〕
+VK_OK  〔dnhFunction〕
+VK_PAUSE  〔dnhFunction〕
+VK_RIGHT  〔dnhFunction〕
+VK_SHOT  〔dnhFunction〕
+VK_SLOWMOVE  〔dnhFunction〕
+VK_SPELL  〔dnhFunction〕
+VK_UP  〔dnhFunction〕
+VK_USER1  〔dnhFunction〕
+VK_USER2  〔dnhFunction〕
+VK_USER_ID_PLAYER  〔dnhFunction〕
+VK_USER_ID_STAGE  〔dnhFunction〕

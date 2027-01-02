@@ -11,15 +11,15 @@ type ProbeHost = {
   remember(id:number|null,player:string|null,remove:boolean):Promise<void>
   discover(id:number):Promise<[[string,string,string][],Registered|null,boolean]>
   chooseInput(player:boolean):Promise<Registered|null>
-  start(id:number,drafts:Registered[],check:boolean,game:[Registered,Registered]|null):Promise<[string,string,[string,string][]?]>
+  start(id:number,drafts:Registered[],check:boolean,game:[Registered,Registered]|null,generationHash?:string,diagnosticHash?:string):Promise<[string,string,[string,string][]?]>
   poll:Runner['poll']
   stop:Runner['stop']
   choose():Promise<EngineCandidate | null>
-  inspect(id:number,probe:boolean):Promise<string>
+  inspect(id:number,probe:boolean,diagnostics:boolean):Promise<string|[string,string|null,(string|null)?]>
 }
 type Linked = NonNullable<NonNullable<Window['ph3']>['linked']>
 export function setupEngine(jump:(position:Position,run?:string)=>Promise<string|undefined>, focus:()=>void,
-    launch:(linked:Runner,check:boolean,folderId:string)=>ReturnType<Linked['start']>, host?:ProbeHost) {
+    launch:(linked:Runner,check:boolean,folderId:string,verified:boolean)=>ReturnType<Linked['start']>, host?:ProbeHost) {
   const el = (name:string) => document.getElementById('engine-'+name)!
   const panel = el('panel') as HTMLDialogElement
   const encoding = document.querySelector<HTMLSelectElement>('#encoding')!
@@ -48,13 +48,37 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
     info.textContent = '本体ファイルの照合は Windows 版で利用できます。'
   }
   query.hidden = !host && !window.ph3?.queryEngine
+  // Selection is session-local. The native host repeats the complete check
+  // after approval, while holding the files open, on every actual launch.
+  const diagnostics = el('diagnostics') as HTMLInputElement
+  el('diagnostics-label').hidden = !host
+  let selection:{folder:string,hash?:string,diagnostic?:string}|undefined
+  const requireQuery = '診断 2 は「起動して照会」で対応を確認してください。従来のログを使うには診断 2 をオフにしてください。'
+  diagnostics.onchange = () => {
+    if (selection) selection.diagnostic = undefined
+    info.textContent = diagnostics.checked ? requireQuery : '従来のログ（v1）を使用します。'
+  }
   async function inspect(probe:boolean) {
     if (host) {
+      selection = undefined
       lockOperations(true)
       try {
         if (!folders.value && !await choose()) return
         info.textContent = probe ? '照合・照会中…' : '照合中…'
-        info.textContent = await host.inspect(Number(folders.value),probe)
+        const folder = folders.value
+        const requested = probe && diagnostics.checked
+        const result = await host.inspect(Number(folder),probe,requested)
+        if (folder !== folders.value || requested !== (probe && diagnostics.checked)) return
+        if (typeof result === 'string') info.textContent = result
+        else {
+          const [message,hash,diagnostic] = result
+          info.textContent = message
+          const valid = (s:unknown):s is string => typeof s==='string' && /^[0-9a-f]{64}$/.test(s)
+          if (probe) selection = {
+            folder, hash:valid(hash) ? hash : undefined,
+            diagnostic:requested && valid(diagnostic) && (!hash || hash===diagnostic) ? diagnostic : undefined
+          }
+        }
       } catch (error) { info.textContent = String(error) }
       finally { lockOperations(false) }
       return
@@ -167,9 +191,14 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
           if (!config) return 'config.dat の選択を取り消しました。本体の config.exe で設定を保存したら「再検索」を押してください。'
           game = [player,config]
         }
-        const [id,log,aliases] = await host.start(Number(folderId),drafts.map(d=>[d.id,d.version]),check,game)
+        if (folders.value!==folderId) return '本体が変わりました。選び直してください。'
+        const verified = selection?.folder===folderId ? selection : undefined
+        const diagnostic = diagnostics.checked ? verified?.diagnostic : undefined
+        if (diagnostics.checked && !diagnostic) return requireQuery
+        const [id,log,aliases] = await host.start(Number(folderId),drafts.map(d=>[d.id,d.version]),check,game,
+          verified?.hash,diagnostic)
         return {id,log,aliases}
-      } catch (error) { return '実行中止　'+String(error) }
+      } catch (error) { selection = undefined; return '実行中止　'+String(error) }
     }
   } : linked
   const start = el('start') as HTMLButtonElement
@@ -317,6 +346,7 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
   const prompt = info.textContent
   function selectCandidate(candidate?: EngineCandidate | null) {
     if (!host) return
+    selection = undefined
     changed = !!candidate
     if (candidate) {
       const [id,root] = candidate
@@ -344,6 +374,7 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
     settings.hidden = false
     settings.querySelector('legend')!.textContent = '本体・実行設定'
     remove.onclick = async () => {
+      selection = undefined
       lockOperations(true)
       try { info.textContent = prompt; await remember(true); await scanInputs() }
       finally { lockOperations(false) }
@@ -358,6 +389,7 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
     check.textContent = '照合（起動なし）'
     query.textContent = '起動して照会…'
     folders.onchange = () => {
+      selection = undefined
       changed = true
       folders.title = folders.selectedOptions[0].text
       info.textContent = prompt
@@ -392,7 +424,10 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
     info.textContent = staticOnly ? '静的検査の準備中…' : '実行準備中…'
     try {
       if (host && !folders.value && !await choose()) return
-      const result = await launch(runner,staticOnly,folders.value)
+      const verified = selection?.folder===folders.value ? selection : undefined
+      const detailed = !!host && diagnostics.checked
+      if (detailed && !verified?.diagnostic) { info.textContent = requireQuery; return }
+      const result = await launch(runner,staticOnly,folders.value,!!verified?.hash)
       if (typeof result==='string') { info.textContent = result; return }
       active = result.id
       close.disabled = halt.disabled = false
@@ -400,8 +435,8 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
       resetLog()
       logRun = result.id
       status.textContent = 'ログ作成待ち…'
-      const location = (staticOnly ? '静的検査ログ　' : '実行ログ　')+result.log
-      const log = createRunLog(staticOnly,result.aliases)
+      const location = detailed ? '診断 2　'+(staticOnly ? '静的検査' : '実行') : (staticOnly ? '静的検査ログ　' : '実行ログ　')+result.log
+      const log = createRunLog(staticOnly,result.aliases,detailed ? 2 : 1)
       const converted = result.aliases?.length ?? 0
       const mode = converted ? 'UTF-16LE 一時変換 '+converted+' 件　' : ''
       info.textContent = mode+location
@@ -426,6 +461,12 @@ export function setupEngine(jump:(position:Position,run?:string)=>Promise<string
             } else if (!invalid && finished) {
               const final = log.finish(code ?? undefined)
               rows = final.rows
+              if (detailed && final.verified) {
+                // Jump links become available only with the verified process exit.
+                list.replaceChildren()
+                offset = 0
+                more()
+              }
               status.textContent = final.status+(final.verified ? '　終了コード照合済み' : '　未確認')
             }
           } catch { invalid = true }

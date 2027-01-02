@@ -1,0 +1,58 @@
+{
+  "commit": "60f0a58a971f39842ad9a8c53e111643417283c1",
+  "sha256": {
+    "3": "9ae0be6e792f3e2c17db1e25da286783310090375dfd1e4c9e04df421db332f6",
+    "4": "b14a58c6abc0a45c1fc99b88cd725d96a91e8676d9e210d775664d916176671f"
+  },
+  "entries": [
+    {
+      "kind": "function",
+      "table": "qualifiedDx",
+      "name": "SetTransform",
+      "qualifiedName": "Render::SetTransform",
+      "oldName": null,
+      "internal": false,
+      "argc": 7,
+      "parameters": [
+        {
+          "name": "id",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "x",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "y",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "z",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "sx",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "sy",
+          "type": "real",
+          "unit": null
+        },
+        {
+          "name": "sz",
+          "type": "real",
+          "unit": null
+        }
+      ],
+      "returns": "返却なし",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    }
+  ]
+}

@@ -39,7 +39,7 @@ export function setupSnippets(active: () => monaco.editor.IStandaloneCodeEditor)
     button('delete').disabled = !!failure || builtin || !item
     button('save').disabled = button('import').disabled = !!failure
     button('export').disabled = !custom.length
-    message.textContent = failure || (builtin ? '別の呼び出し名を付けて保存できます。' : '登録後は名前を入力し Ctrl+Space で呼び出せます。')
+    message.textContent = failure || (builtin ? '別の呼び出し名を付けて保存できます。' : '登録後は名前を入力し、Ctrl+Space で候補を表示。Tab で選び、Enter で挿入します。')
     snapshot = state()
   }
   const normalize = (text:string) => text.normalize('NFKC').toLowerCase()

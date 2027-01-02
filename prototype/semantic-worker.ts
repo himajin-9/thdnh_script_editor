@@ -1,4 +1,5 @@
 import type { Catalog } from './language'
+import type { Context } from './generation-api'
 import { analyze, tokenize } from './language'
 import { type ReadMode, readSource } from './document'
 
@@ -7,6 +8,7 @@ export type Request = {
   revision: number
   moduleRoot?:string
   roots: string[]
+  contexts:Map<string,Context>
   open: {path: string, version: string, text: string | null}[]
   folder?: {path:string, file:File}[]
   encoding: ReadMode
@@ -55,7 +57,7 @@ self.onmessage = async ({data}: MessageEvent<Request>) => {
       const index = await analyze(root, read, data.catalog, path => {
         const key = path.toLowerCase()
         return folded.has(key) ? folded.get(key) : path
-      },data.moduleRoot)
+      },data.moduleRoot,data.contexts.get(root))
       if (revision === data.revision) self.postMessage({revision,root,index})
     } catch (error) {
       if (revision === data.revision) self.postMessage({revision,root,error:String(error)})

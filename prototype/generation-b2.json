@@ -1,0 +1,85 @@
+{
+  "commit": "a1e23814a92d3385e8a855f6f60c5478fea1d911",
+  "sha256": {
+    "3": "a040e5453eac7e1e1327010bb14f1a0b7d1b6920e3a1e2a055d94d0242c5e150",
+    "4": "bf7f8d75a9b88e4572fb08ffb6ee89a1454777b3fc04a0c8e8c04fc8f528e35e"
+  },
+  "entries": [
+    {
+      "kind": "function",
+      "table": "qualifiedTask",
+      "name": "SetSpawnGroup",
+      "qualifiedName": "Task::SetSpawnGroup",
+      "oldName": null,
+      "internal": false,
+      "argc": 1,
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "unit": null
+        }
+      ],
+      "returns": "boolean 現在の実行文脈から起動する子 task の所属を指定。空文字で親の所属（ルートは未所属）の継承へ戻す。閉鎖中の名前も指定可。文字列以外は false。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedTask",
+      "name": "StopGroup",
+      "qualifiedName": "Task::StopGroup",
+      "oldName": null,
+      "internal": false,
+      "argc": 1,
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "unit": null
+        }
+      ],
+      "returns": "boolean 同じ VM の指定グループを閉じ、全メンバーを安全点で停止。未知名と再停止も可。空文字・文字列以外は false。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedTask",
+      "name": "GetGroupCount",
+      "qualifiedName": "Task::GetGroupCount",
+      "oldName": null,
+      "internal": false,
+      "argc": 1,
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "unit": null
+        }
+      ],
+      "returns": "real 同じ VM の未解放 task 数。実行中・休止中・停止処理中を含む。未知名は 0、空文字・文字列以外は -1。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    },
+    {
+      "kind": "function",
+      "table": "qualifiedTask",
+      "name": "EnableGroup",
+      "qualifiedName": "Task::EnableGroup",
+      "oldName": null,
+      "internal": false,
+      "argc": 1,
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "unit": null
+        }
+      ],
+      "returns": "boolean 全メンバー解放後に新規起動を再許可。終了通知中に停止したグループは当該攻撃の後始末まで不可。空文字・文字列以外は false。",
+      "introducedGeneration": 4,
+      "removedGeneration": null
+    }
+  ]
+}
